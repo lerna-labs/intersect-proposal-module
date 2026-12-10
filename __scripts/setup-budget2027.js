@@ -1,8 +1,8 @@
 /**
  * Create or update the Cardano Budget 2027 vote (slug: cardano-budget-2027) with
  * placeholder 2027 UTC windows (mirrors the 2026 schedule, to be replaced with the
- * official 2027 windows once published), deposit options, and pillar metadata from
- * categories.csv (same pillars as budget2026 for now).
+ * official 2027 windows once published), deposit options, and domain metadata from
+ * domains.json.
  *
  * Fill ADMINS with Bech32 stake addresses before running.
  *
@@ -25,7 +25,7 @@ import { connectToDatabase, disconnectFromDatabase } from "../helper/dbManager.j
 import { isDuplicateKeyError } from "../helper/mongoErrors.js";
 import { Vote } from "../schema/Vote.js";
 
-const CSV_PATH = path.join(__dirname, "categories.csv");
+const DOMAINS_JSON_PATH = path.join(__dirname, "domains.json");
 
 const SLUG = "cardano-budget-2027";
 const TITLE = "Cardano Budget Process 2027";
@@ -58,10 +58,10 @@ const FILTER_OPTIONS = [
   {
     param: "category",
     label: "Category",
-    field: "metaData.strategyFramework.pillars",
+    field: "metaData.strategyFramework.domains",
     allowedValues: [],
     multiple: true,
-    optionsPath: "metaData.strategyFramework.pillars",
+    optionsPath: "metaData.strategyFramework.domains",
   },
 ];
 
@@ -73,80 +73,41 @@ const SEARCH_OPTIONS = [
   { field: "_id", matchType: "objectId" },
 ];
 
-function parseCsvLine(line) {
-  const fields = [];
-  let i = 0;
-  while (i < line.length) {
-    if (line[i] === '"') {
-      let searchStart = i + 1;
-      while (searchStart < line.length) {
-        const next = line.indexOf('"', searchStart);
-        if (next === -1) {
-          fields.push(line.slice(i + 1).replace(/""/g, '"'));
-          i = line.length;
-          break;
-        }
-        if (line[next + 1] === '"') {
-          searchStart = next + 2;
-          continue;
-        }
-        fields.push(line.slice(i + 1, next).replace(/""/g, '"'));
-        i = next + 1;
-        if (line[i] === ";") i++;
-        break;
-      }
-      continue;
-    }
-    const sep = line.indexOf(";", i);
-    if (sep === -1) {
-      fields.push(line.slice(i).trim());
-      break;
-    }
-    fields.push(line.slice(i, sep).trim());
-    i = sep + 1;
-  }
-  return fields;
-}
-
 /**
- * Parse categories.csv and return pillars array { _id, title, description, sortOrder } (deduplicated by pillar title).
+ * Read domains.json and return the domains array
+ * { _id, title, description, spendingCapAda, approxUsd, percentageOfNcl, sortOrder }.
+ * Array order defines sortOrder (starting at 1).
  */
-function buildPillarsFromCsv() {
-  const raw = readFileSync(CSV_PATH, "utf8");
-  const lines = raw.split(/\r?\n/).filter((l) => l.trim());
-  if (lines.length < 2) {
-    throw new Error("categories.csv must have a header row and at least one data row.");
+function buildDomainsFromJson() {
+  let data;
+  try {
+    data = JSON.parse(readFileSync(DOMAINS_JSON_PATH, "utf8"));
+  } catch (e) {
+    throw new Error(`Could not read/parse domains.json at ${DOMAINS_JSON_PATH}: ${e.message}`);
   }
-  const header = parseCsvLine(lines[0]);
-  const dataRows = lines.slice(1);
-  const rows = dataRows.map((line) => {
-    const values = parseCsvLine(line);
-    const row = {};
-    header.forEach((h, i) => {
-      row[h] = values[i] ?? "";
-    });
-    return row;
-  });
-  const seen = new Map();
-  for (const row of rows) {
-    const pillar = (row["Pillar"] ?? "").trim();
-    if (!pillar) continue;
-    if (seen.has(pillar)) continue;
-    const pillarDesc = (row["Pillar description"] ?? "").trim();
-    seen.set(pillar, { title: pillar, description: pillarDesc || "" });
+  if (!Array.isArray(data) || data.length === 0) {
+    throw new Error("domains.json must be a non-empty JSON array.");
   }
-  const pillars = [];
-  let sortOrder = 0;
-  for (const { title, description } of seen.values()) {
-    sortOrder += 1;
-    pillars.push({
+  return data.map((entry, i) => {
+    const title = typeof entry?.title === "string" ? entry.title.trim() : "";
+    if (!title) {
+      throw new Error(`domains.json entry #${i + 1} is missing a non-empty "title".`);
+    }
+    for (const key of ["spendingCapAda", "approxUsd", "percentageOfNcl"]) {
+      if (typeof entry?.[key] !== "number" || !Number.isFinite(entry[key])) {
+        throw new Error(`domains.json entry "${title}" has invalid numeric "${key}".`);
+      }
+    }
+    return {
       _id: new mongoose.Types.ObjectId().toString(),
       title,
-      description: description ?? "",
-      sortOrder,
-    });
-  }
-  return pillars;
+      description: typeof entry.description === "string" ? entry.description : "",
+      spendingCapAda: entry.spendingCapAda,
+      approxUsd: entry.approxUsd,
+      percentageOfNcl: entry.percentageOfNcl,
+      sortOrder: i + 1,
+    };
+  });
 }
 
 /**
@@ -198,18 +159,15 @@ async function main() {
 
     const existing = await Vote.findOne({ slug: SLUG }).lean();
 
-    /** Keep existing pillar ids on re-run so proposal category refs stay valid; seed from CSV on first insert. */
-    let pillars;
-    if (existing?.metaData?.strategyFramework?.pillars?.length) {
-      pillars = existing.metaData.strategyFramework.pillars;
-      console.log(`Keeping ${pillars.length} existing pillar(s) on vote (re-run safe).`);
+    /** Keep existing domain ids on re-run so proposal category refs stay valid; seed from JSON on first insert. */
+    let domains;
+    if (existing?.metaData?.strategyFramework?.domains?.length) {
+      domains = existing.metaData.strategyFramework.domains;
+      console.log(`Keeping ${domains.length} existing domain(s) on vote (re-run safe).`);
     } else {
-      console.log("Building pillars from categories.csv...");
-      pillars = buildPillarsFromCsv();
-      if (pillars.length === 0) {
-        throw new Error("No pillars from categories.csv. Check categories.csv.");
-      }
-      console.log(`Built ${pillars.length} pillars.`);
+      console.log("Building domains from domains.json...");
+      domains = buildDomainsFromJson();
+      console.log(`Built ${domains.length} domains.`);
     }
 
     const $set = {
@@ -227,7 +185,7 @@ async function main() {
       sortOptions: SORT_OPTIONS,
       filterOptions: FILTER_OPTIONS,
       searchOptions: SEARCH_OPTIONS,
-      metaData: { strategyFramework: { pillars } },
+      metaData: { strategyFramework: { domains } },
     };
 
     const vote = await Vote.findOneAndUpdate(
