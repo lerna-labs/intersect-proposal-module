@@ -215,15 +215,15 @@ const legalDeclarationsSchema = z.object({
 });
 
 const strategyFrameworkSchema = z.object({
-  pillars: z
+  domains: z
     .array(
       z
         .string()
-        .length(24, "Please choose at least one pillar")
+        .length(24, "Please choose at least one domain")
         .regex(/^[a-fA-F0-9]{24}$/, "Must be a valid MongoDB ObjectId"),
     )
-    .min(1, "Please choose at least one pillar"),
-  pillarRationale: z.string().min(1, "Rationale for your selection is required").max(10000),
+    .min(1, "Please choose at least one domain"),
+  domainRationale: z.string().min(1, "Rationale for your selection is required").max(10000),
   kpiAlignment: z.string().min(1, "Alignment to KPIs is required").max(10000),
 });
 

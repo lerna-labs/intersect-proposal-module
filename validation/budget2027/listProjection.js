@@ -18,7 +18,7 @@ export function projectProposalListItem(proposal) {
           ? { legalEntityType: metaData.contractingParty.legalEntityType }
           : undefined,
         strategyFramework: metaData.strategyFramework
-          ? { pillars: metaData.strategyFramework.pillars }
+          ? { domains: metaData.strategyFramework.domains }
           : undefined,
         conversionRate:
           metaData.proposalDetails?.conversionRate ??
