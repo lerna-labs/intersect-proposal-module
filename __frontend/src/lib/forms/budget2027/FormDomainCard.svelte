@@ -1,10 +1,10 @@
 <script>
   import * as Card from "#lib/components/ui/card/index.js";
   import Markdown from "#lib/base/Markdown.svelte";
-  import LandmarkIcon from "@lucide/svelte/icons/landmark";
+  import LayersIcon from "@lucide/svelte/icons/layers";
 
   let {
-    pillar = {},
+    domain = {},
     selected = false,
     onselect,
     readOnly = false,
@@ -13,8 +13,8 @@
     ...restProps
   } = $props();
 
-  const title = $derived((pillar?.title ?? pillar?._id ?? "").toString());
-  const description = $derived((pillar?.description ?? "").toString().trim());
+  const title = $derived((domain?.title ?? domain?._id ?? "").toString());
+  const description = $derived((domain?.description ?? "").toString().trim());
 
   const colonIndex = $derived(title.indexOf(splitBy));
   const firstPart = $derived(colonIndex >= 0 ? title.slice(0, colonIndex).trim() : "");
@@ -54,7 +54,7 @@
           ? 'text-white/80'
           : 'text-muted-foreground'}"
       >
-        <LandmarkIcon class="size-4 shrink-0" aria-hidden="true" />
+        <LayersIcon class="size-4 shrink-0" aria-hidden="true" />
         <span class="text-xs">{firstPart}</span>
       </div>
     {/if}

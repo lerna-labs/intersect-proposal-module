@@ -16,7 +16,7 @@
   import { normalizeWorkPackage } from "./workPackageUtils.js";
   let { vote, proposal, onSave, validationErrors, formRef = $bindable(), onCancel } = $props();
 
-  const pillars = $derived(vote?.metaData?.strategyFramework?.pillars ?? []);
+  const domains = $derived(vote?.metaData?.strategyFramework?.domains ?? []);
   const formTitle = $derived(proposal?._id ? "Edit Proposal" : "New Proposal");
   const showTreasuryModal = $derived(vote?.form === "budget2027" && !proposal?._id);
   let treasuryAcknowledged = $state(false);
@@ -156,8 +156,8 @@
       treasuryDonationTxHash: "",
       treasuryDonationConfirmed: false,
       strategyFramework: {
-        pillars: [],
-        pillarRationale: "",
+        domains: [],
+        domainRationale: "",
         kpiAlignment: "",
       },
       supportingInfoLinks: [],
@@ -243,8 +243,8 @@
       const sf = p.metaData.strategyFramework;
       if (sf && typeof sf === "object") {
         formData.metaData.strategyFramework = {
-          pillars: Array.isArray(sf.pillars) ? [...sf.pillars] : [],
-          pillarRationale: sf.pillarRationale ?? "",
+          domains: Array.isArray(sf.domains) ? [...sf.domains] : [],
+          domainRationale: sf.domainRationale ?? "",
           kpiAlignment: sf.kpiAlignment ?? "",
         };
       }
@@ -459,7 +459,7 @@
           </span>
         </Accordion.Trigger>
         <Accordion.Content class="px-[3px] pt-[3px]">
-          <FormStrategyFramework bind:formData {vote} {pillars} {proposal} {validationErrors} />
+          <FormStrategyFramework bind:formData {vote} {domains} {proposal} {validationErrors} />
         </Accordion.Content>
       </Accordion.Item>
 
