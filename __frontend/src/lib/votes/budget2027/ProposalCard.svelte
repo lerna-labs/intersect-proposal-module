@@ -13,7 +13,14 @@
   import { formatAda } from "#lib/utils.js";
   import { formatUsd } from "#lib/utils.js";
   import { buildProposalVotingUrl, canShowVotingUi } from "#lib/voteWindowPolicy.js";
-  let { proposal, vote, showLink = true, class: className, policyNow = new Date() } = $props();
+  let {
+    proposal,
+    vote,
+    showLink = true,
+    compact = false,
+    class: className,
+    policyNow = new Date(),
+  } = $props();
 
   function capitalizeFirst(val) {
     const s = (val ?? "").toString();
@@ -53,6 +60,23 @@
   const commentCount = $derived(
     proposal?.commentCount != null ? Number(proposal.commentCount) : null,
   );
+
+  const voteDomains = $derived(vote?.metaData?.strategyFramework?.domains ?? []);
+  const proposalDomainIds = $derived(
+    Array.isArray(proposal?.metaData?.strategyFramework?.domains)
+      ? proposal.metaData.strategyFramework.domains
+      : [],
+  );
+  const proposalDomain = $derived.by(() => {
+    const options = Array.isArray(voteDomains) ? voteDomains : [];
+    return options.find((d) => proposalDomainIds.includes(d?._id)) ?? null;
+  });
+  const domainRequestedPercent = $derived.by(() => {
+    const cap = Number(proposalDomain?.spendingCapAda);
+    const total = Number(proposal?.metaData?.totalBudget);
+    if (!Number.isFinite(cap) || cap <= 0 || !Number.isFinite(total)) return null;
+    return Math.round((total / cap) * 1000) / 10;
+  });
 </script>
 
 <Card.Root
@@ -87,24 +111,44 @@
   <Card.Content class="space-y-3 px-4 sm:px-6">
     <!-- Description block: medium bold labels -->
 
-    <Card.Root class="bg-card mt-2 mb-6 w-fit min-w-[200px] gap-0 rounded-lg border p-4 shadow-sm">
-      <Card.Header class="m-0 p-0">
-        <Card.Title class="text-muted-foreground text-xs leading-none font-medium"
-          >Requested Budget</Card.Title
-        >
-      </Card.Header>
-      <Card.Content class="space-y-1 p-0 pt-0">
-        <div class="text-md font-semibold text-black">
-          {formatAda(proposal.metaData?.totalBudget)} ADA
-        </div>
-        <div class="text-muted-foreground text-xs">
-          USD equivalent ${formatUsd(
-            proposal.metaData?.totalBudget * (proposal.metaData?.conversionRate ?? 0),
-          )} (ADA/USD
-          {proposal.metaData?.conversionRate ?? 0})
-        </div>
-      </Card.Content>
-    </Card.Root>
+    <div class="mt-2 mb-6 flex flex-wrap items-stretch gap-3">
+      <Card.Root class="bg-card w-fit min-w-[200px] gap-0 rounded-lg border p-4 shadow-sm">
+        <Card.Header class="m-0 p-0">
+          <Card.Title class="text-muted-foreground text-xs leading-none font-medium"
+            >Requested Budget</Card.Title
+          >
+        </Card.Header>
+        <Card.Content class="space-y-1 p-0 pt-0">
+          <div class="text-md font-semibold text-black">
+            {formatAda(proposal.metaData?.totalBudget)} ADA
+          </div>
+          <div class="text-muted-foreground text-xs">
+            USD equivalent ${formatUsd(
+              proposal.metaData?.totalBudget * (proposal.metaData?.conversionRate ?? 0),
+            )} (ADA/USD
+            {proposal.metaData?.conversionRate ?? 0})
+          </div>
+        </Card.Content>
+      </Card.Root>
+      {#if proposalDomain}
+        <Card.Root class="bg-card w-fit min-w-[200px] gap-0 rounded-lg border p-4 shadow-sm">
+          <Card.Header class="m-0 p-0">
+            <Card.Title class="text-muted-foreground text-xs leading-none font-medium"
+              >Domain</Card.Title
+            >
+          </Card.Header>
+          <Card.Content class="space-y-1 p-0 pt-0">
+            <div class="text-md font-semibold text-black">{proposalDomain.title}</div>
+            <div class="text-muted-foreground text-xs tabular-nums">
+              Allocation: <span class="text-black">₳ {formatAda(proposalDomain.spendingCapAda ?? 0)}</span>
+              {#if domainRequestedPercent != null}
+                &nbsp;&nbsp;% requested: <span class="text-black">{domainRequestedPercent}%</span>
+              {/if}
+            </div>
+          </Card.Content>
+        </Card.Root>
+      {/if}
+    </div>
 
     {#if proposal.summary}
       <div>
@@ -185,7 +229,11 @@
               aria-label={commentCount != null ? `Comments (${commentCount})` : "View comments"}
             >
               <MessageSquareMoreIcon class="mr-1 size-4" />
-              Comments ({commentCount != null ? commentCount : "-"})
+              {#if compact}
+                {commentCount != null ? commentCount : "-"}
+              {:else}
+                Comments ({commentCount != null ? commentCount : "-"})
+              {/if}
             </Button>
           {/if}
 

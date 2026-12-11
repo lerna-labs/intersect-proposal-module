@@ -10,6 +10,7 @@
   import SearchSort from "#lib/SearchSort.svelte";
   import { queryStringWithLiteralCommas, shortenString } from "#lib/utils.js";
   import BudgetProcessTimeline from "#lib/components/BudgetProcessTimeline.svelte";
+  import DomainProposalList from "#lib/votes/budget2027/DomainProposalList.svelte";
   import XIcon from "@lucide/svelte/icons/x";
   import { user } from "#stores/sessionManager.js";
   import { canShowVotingUi } from "#lib/voteWindowPolicy.js";
@@ -111,6 +112,10 @@
   });
   let proposals = $derived(data.proposals.data);
   let proposalPagination = $derived(data.proposals.pagination);
+  const domains = $derived(data.domains ?? []);
+  const categoryParam = $derived(page.url.searchParams.get("category") ?? "");
+  /** budget2027 shows the domain-grouped carousel list unless a category filter is set. */
+  const showGroupedDomainList = $derived(vote?.form === "budget2027" && !categoryParam);
   const DEFAULT_SORT = "submittedAt";
   const sortFromData = $derived(data.listState?.sort ?? DEFAULT_SORT);
   const ascendingFromData = $derived((data.listState?.direction ?? "desc") !== "desc");
@@ -348,7 +353,9 @@
       </div>
     </div>
 
-    {#if !proposals || proposals.length === 0}
+    {#if showGroupedDomainList}
+      <DomainProposalList {vote} {domains} {policyNow} />
+    {:else if !proposals || proposals.length === 0}
       <Card.Root>
         <Card.Content class="py-12 text-center">
           <p class="text-muted-foreground">No proposals found for this vote.</p>
