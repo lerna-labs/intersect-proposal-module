@@ -16,6 +16,7 @@
     proposal,
     vote,
     pillars = [],
+    domains = [],
     commentCount = null,
     backToVoteUrl = "",
     voteUrl = "",
@@ -54,11 +55,11 @@
     {/if}
     <ProposalPageTitle {proposal} {vote} {commentCount} {commentsHref} {showComments} {policyNow} />
 
-    <ProposalPageKeyDetails {proposal} {vote} {pillars} />
+    <ProposalPageKeyDetails {proposal} {vote} {domains} />
 
     <ProposalPageExecutiveSummary {proposal} />
 
-    <ProposalPageStrategyFramework {proposal} {pillars} />
+    <ProposalPageStrategyFramework {proposal} {domains} />
 
     <ProposalPageWorkPackages {proposal} />
 

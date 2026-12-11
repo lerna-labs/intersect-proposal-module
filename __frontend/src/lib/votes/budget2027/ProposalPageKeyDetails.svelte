@@ -12,12 +12,13 @@
   import UserIcon from "@lucide/svelte/icons/user";
   import CoinsIcon from "@lucide/svelte/icons/coins";
   import InfoIcon from "@lucide/svelte/icons/info";
+  import LayersIcon from "@lucide/svelte/icons/layers";
   import { toast } from "svelte-sonner";
 
   import { formatUtcInstant } from "#lib/formatUtc.js";
   import ShareProposalPopover from "#lib/components/ShareProposalPopover.svelte";
 
-  let { proposal, vote } = $props();
+  let { proposal, vote, domains = [] } = $props();
 
   let linkWarningDialog;
 
@@ -39,6 +40,20 @@
   const estimatedDuration = $derived(proposal?.metaData?.estimatedDuration);
   const submittedAt = $derived(proposal?.submittedAt);
   const updatedAt = $derived(proposal?.updatedAt);
+
+  const selectedDomainIds = $derived(
+    proposal?.metaData?.strategyFramework?.domains ?? [],
+  );
+  const selectedDomains = $derived.by(() => {
+    const ids = Array.isArray(selectedDomainIds) ? selectedDomainIds : [];
+    const options = Array.isArray(domains) ? domains : [];
+    return ids.map((id) => options.find((d) => d?._id === id)).filter(Boolean);
+  });
+  const requestedPercent = (domain) => {
+    const cap = Number(domain?.spendingCapAda);
+    if (!Number.isFinite(cap) || cap <= 0 || totalBudget == null) return null;
+    return Math.round((totalBudget / cap) * 1000) / 10;
+  };
 
   const proposerName = $derived(proposal?.metaData?.proposerDetails?.name ?? "");
   const legalEntityType = $derived(proposal?.metaData?.contractingParty?.legalEntityType ?? "");
@@ -103,6 +118,32 @@
               </div>
 
               <Button variant="outline" size="sm" class="mb-2 text-xs" href="#budget-summary">
+                View Budget Summary
+              </Button>
+            </div>
+          </div>
+        </div>
+      {/if}
+      {#if selectedDomains.length > 0}
+        <div class="bg-card text-card-foreground overflow-hidden rounded-lg border">
+          <div class="flex min-w-0 gap-1.5 pt-4 pr-4 pb-2 pl-4">
+            <LayersIcon class="text-muted-foreground mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
+            <div class="min-w-0">
+              <p class="text-muted-foreground mb-1 text-xs font-medium">
+                Selected Domain{selectedDomains.length > 1 ? "s" : ""}
+              </p>
+              {#each selectedDomains as domain (domain?._id)}
+                <div class="mb-2 last:mb-0">
+                  <div class="text-lg font-semibold">{domain?.title ?? domain?._id}</div>
+                  <div class="text-muted-foreground mt-1 text-xs tabular-nums">
+                    Allocation: ₳ {formatAda(domain?.spendingCapAda ?? 0)}
+                    {#if requestedPercent(domain) != null}
+                      &nbsp;&nbsp;% requested: {requestedPercent(domain)}%
+                    {/if}
+                  </div>
+                </div>
+              {/each}
+              <Button variant="outline" size="sm" class="mb-2 mt-2 text-xs" href="#budget-summary">
                 View Budget Summary
               </Button>
             </div>

@@ -21,6 +21,7 @@
 
   const vote = $derived(data.vote);
   const pillars = $derived(data.pillars ?? []);
+  const domains = $derived(data.domains ?? []);
   const commentCount = $derived(data.commentCount ?? 0);
   const preview = $derived(data.preview ?? false);
 
@@ -225,6 +226,8 @@
     <CcVote2026ProposalPage
       {proposal}
       {vote}
+      {pillars}
+      {domains}
       {backToVoteUrl}
       {voteUrl}
       {currentVersionHref}
@@ -239,6 +242,7 @@
       {proposal}
       {vote}
       {pillars}
+      {domains}
       {commentCount}
       {backToVoteUrl}
       {voteUrl}

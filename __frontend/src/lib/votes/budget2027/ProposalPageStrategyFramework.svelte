@@ -1,27 +1,27 @@
 <script>
   import CollapsibleCard from "#lib/components/CollapsibleCard.svelte";
-  import FormPillarCard from "#lib/forms/budget2027/FormPillarCard.svelte";
+  import FormDomainCard from "#lib/forms/budget2027/FormDomainCard.svelte";
   import ItemContainer from "./ItemContainer.svelte";
   import Markdown from "#lib/base/Markdown.svelte";
 
-  let { proposal, pillars = [] } = $props();
+  let { proposal, domains = [] } = $props();
 
-  let expandedPillars = $state(true);
+  let expandedDomains = $state(true);
   let expandedRationale = $state(true);
   let expandedKpi = $state(true);
 
-  const selectedPillarIds = $derived(proposal?.metaData?.strategyFramework?.pillars ?? []);
-  const selectedPillars = $derived.by(() => {
-    const ids = Array.isArray(selectedPillarIds) ? selectedPillarIds : [];
-    const options = Array.isArray(pillars) ? pillars : [];
-    return ids.map((id) => options.find((p) => p?._id === id)).filter(Boolean);
+  const selectedDomainIds = $derived(proposal?.metaData?.strategyFramework?.domains ?? []);
+  const selectedDomains = $derived.by(() => {
+    const ids = Array.isArray(selectedDomainIds) ? selectedDomainIds : [];
+    const options = Array.isArray(domains) ? domains : [];
+    return ids.map((id) => options.find((d) => d?._id === id)).filter(Boolean);
   });
 
-  const pillarRationale = $derived(proposal?.metaData?.strategyFramework?.pillarRationale ?? "");
+  const domainRationale = $derived(proposal?.metaData?.strategyFramework?.domainRationale ?? "");
   const kpiAlignment = $derived(proposal?.metaData?.strategyFramework?.kpiAlignment ?? "");
   const hasContent = $derived(
-    selectedPillars.length > 0 ||
-      pillarRationale.trim().length > 0 ||
+    selectedDomains.length > 0 ||
+      domainRationale.trim().length > 0 ||
       kpiAlignment.trim().length > 0,
   );
 </script>
@@ -30,75 +30,63 @@
   <section class="mt-8 space-y-2 text-sm" id="strategy-framework">
     <h2 class="mb-4">Alignment to Cardano 2030 Strategy framework</h2>
 
-    {#if selectedPillars.length > 0}
+    {#if selectedDomains.length > 0}
       <CollapsibleCard
-        expanded={expandedPillars}
-        onToggle={() => (expandedPillars = !expandedPillars)}
-        expandLabel="Expand selected strategic pillars"
-        collapseLabel="Collapse selected strategic pillars"
+        expanded={expandedDomains}
+        onToggle={() => (expandedDomains = !expandedDomains)}
+        expandLabel="Expand selected domains"
+        collapseLabel="Collapse selected domains"
         titleHeadingLevel={3}
       >
         {#snippet title()}
-          To which strategic pillar does your proposal align the most?
+          To which domain does your proposal align the most?
         {/snippet}
         {#snippet popover()}
-          Looking at the <a
-            href="https://product-committee.mypinata.cloud/ipfs/bafkreiewgqs6c25nk7gtzlf5udrqumpiqnbxhix7tu4yvssr2lgxgs3k2m"
-            target="_blank"
-            class="link"
-          >
-            strategy pillars
-          </a>
-          supported by DReps in this
-          <a
-            href="https://gov.tools/outcomes/governance_actions/3a5be93bafd26d0dbb9bfe19f4acecaa38cef75e50201d19199e6cc856db6601#0"
-            target="_blank"
-            class="link"
-          >
-            info action
-          </a>
-          , which one does your proposal support or relate to the most. Before selecting read the whole
+          Looking at the 2027 budget
           <a
             href="https://product-committee.mypinata.cloud/ipfs/bafkreiewgqs6c25nk7gtzlf5udrqumpiqnbxhix7tu4yvssr2lgxgs3k2m"
             target="_blank"
             class="link"
           >
-            strategy framework
+            domains
           </a>
-          and review the pillars details. Select one or more
+          and their objectives, which one does your proposal support or relate to the most. Before
+          selecting read the whole strategy framework and review the domain details. Select one or
+          more
         {/snippet}
         <div class="space-y-2 rounded-md">
-          {#each selectedPillars as pillar (pillar?._id)}
-            <FormPillarCard {pillar} selected={false} readOnly={true} class="bg-white" />
+          {#each selectedDomains as domain (domain?._id)}
+            <FormDomainCard {domain} selected={false} readOnly={true} class="bg-white" />
           {/each}
         </div>
       </CollapsibleCard>
     {/if}
 
-    {#if pillarRationale.trim()}
+    {#if domainRationale.trim()}
       <CollapsibleCard
         expanded={expandedRationale}
         onToggle={() => (expandedRationale = !expandedRationale)}
-        expandLabel="Expand pillar rationale"
-        collapseLabel="Collapse pillar rationale"
+        expandLabel="Expand domain rationale"
+        collapseLabel="Collapse domain rationale"
         titleHeadingLevel={3}
       >
         {#snippet title()}
-          Why have you selected those pillars?
+          Why have you selected that domain?
         {/snippet}
         {#snippet popover()}
-          Provide a rationale about why those pillars align the most to your proposal and how your
-          proposal supports them. Look also at the <a
+          Provide a rationale about why that domain aligns the most to your proposal and how your
+          proposal supports it. Look also at the
+          <a
             href="https://product-committee.mypinata.cloud/ipfs/bafkreiewgqs6c25nk7gtzlf5udrqumpiqnbxhix7tu4yvssr2lgxgs3k2m"
             target="_blank"
             class="link"
           >
-            focus areas
+            Domain Objectives
           </a>
-          provided as example for each pillar.
+          provided for each domain.
         {/snippet}
         <ItemContainer>
-          <Markdown content={pillarRationale} />
+          <Markdown content={domainRationale} />
         </ItemContainer>
       </CollapsibleCard>
     {/if}
