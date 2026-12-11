@@ -11,6 +11,7 @@
   import { queryStringWithLiteralCommas, shortenString } from "#lib/utils.js";
   import BudgetProcessTimeline from "#lib/components/BudgetProcessTimeline.svelte";
   import DomainProposalList from "#lib/votes/budget2027/DomainProposalList.svelte";
+  import PageMetadata from "#lib/components/PageMetadata.svelte";
   import XIcon from "@lucide/svelte/icons/x";
   import { user } from "#stores/sessionManager.js";
   import { canShowVotingUi } from "#lib/voteWindowPolicy.js";
@@ -256,6 +257,10 @@
     },
   };
 </script>
+
+<PageMetadata
+  title="{vote?.name || vote?.title || 'Vote'} - Intersect Hydra Voting"
+/>
 
 <div class="container mx-auto max-w-4xl px-4 py-8">
   <!-- Vote/Ballot Info -->

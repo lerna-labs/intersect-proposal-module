@@ -1,6 +1,7 @@
 <script>
   import * as Card from "#lib/components/ui/card/index.js";
   import { Button } from "#lib/components/ui/button/index.js";
+  import PageMetadata from "#lib/components/PageMetadata.svelte";
   import { ExternalLinkIcon } from "lucide-svelte";
 
   /** Matches [Navigation.svelte](#lib/base/Navigation.svelte) “All Voting Events”. */
@@ -11,6 +12,8 @@
 
   const cardDescriptionClass = "text-black text-xs";
 </script>
+
+<PageMetadata title="Home - Intersect Hydra Voting" />
 
 <section class="container mx-auto max-w-4xl px-4 py-8">
   <div>

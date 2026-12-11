@@ -1,6 +1,7 @@
 <script>
   import * as Card from "#lib/components/ui/card/index.js";
   import { Button } from "#lib/components/ui/button/index.js";
+  import PageMetadata from "#lib/components/PageMetadata.svelte";
 
   // TODO(Phase 0): replace with the official external URL for the 2025 budget process card.
   const BUDGET_2025_URL = "https://budgetcommittee.docs.intersectmbo.org/";
@@ -23,6 +24,8 @@
     { year: 2025, vote: null },
   ]);
 </script>
+
+<PageMetadata title="Budget Process - Intersect Hydra Voting" />
 
 <section class="container mx-auto max-w-4xl px-4 py-8">
   <div>

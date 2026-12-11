@@ -2,11 +2,14 @@
   import * as Card from "#lib/components/ui/card/index.js";
   import { Button } from "#lib/components/ui/button/index.js";
   import BudgetProcessTimeline from "#lib/components/BudgetProcessTimeline.svelte";
+  import PageMetadata from "#lib/components/PageMetadata.svelte";
   import { budgetPhases } from "#lib/votes/ccVote2026/timeline.js";
 
   /** Pin “now” for the timeline while testing (`undefined` = real time). Example: `"2026-05-26T12:00:00.000Z"` or `1716724800000`. */
   // const timelineTestNow = "2026-07-29T12:00:00.000Z";
 </script>
+
+<PageMetadata title="CC Elections - Intersect Hydra Voting" />
 
 <section class="container mx-auto max-w-4xl px-4 py-8">
   <div>
