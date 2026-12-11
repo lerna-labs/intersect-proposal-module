@@ -44,7 +44,7 @@
 
     <div class="mt-4">
       <div class="text-muted-foreground mb-1 text-xs font-medium">Requested Budget</div>
-      <div class="text-md font-semibold text-black">
+      <div class="text-md font-medium text-black">
         {formatAda(proposal.metaData?.totalBudget)} ADA
       </div>
     </div>
@@ -52,7 +52,7 @@
     {#if proposalDomain}
       <div class="mt-3">
         <div class="text-muted-foreground mb-1 text-xs font-medium">Domain</div>
-        <div class="text-md font-semibold text-black">{proposalDomain.title}</div>
+        <div class="text-md font-medium text-black">{proposalDomain.title}</div>
       </div>
     {/if}
 
