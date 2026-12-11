@@ -28,47 +28,50 @@
   <div>
     <h1 class="mb-6">Budget Process</h1>
     <p class="mb-4">
-      Here you can find proposals and hydra-voting related to all Budget Processes run by Intersect.
+      This portal exists to support the Cardano Ecosystem Budget Process facilitated by Intersect.
     </p>
+    <p class="mb-4">
+      Proposals submitted through this process will follow the defined budgeting workflow, which
+      includes DRep feedback, DRep Hydra voting, ahead of the on-chain treasury withdrawals.
+    </p>
+    <p class="mb-4">This process is structure based on he lastest approved NCL)</p>
   </div>
 
-  <div class="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-3 sm:items-stretch">
+  <!-- Card structure matches the home page (routes/+page.svelte); three equal cards on one row. -->
+  <div class="mt-8 grid grid-cols-1 items-stretch gap-4 sm:grid-cols-3 sm:gap-6">
     {#each cards as card (card.year)}
       {@const href = card.vote ? `/votes/${card.vote.slug}` : BUDGET_2025_URL}
-      <div class="flex h-full min-w-0 flex-col">
-        <Card.Root class="h-full min-h-0 min-w-0 gap-3">
-          <Card.Header>
-            <Card.Title class="text-base font-bold">Budget Process {card.year}</Card.Title>
-            <!-- prettier-ignore -->
-            <Card.Description class="text-black mt-3">
-              This section is dedicated to the <strong>{card.year} Cardano Budget Process</strong>
-              facilitated by Intersect.
-            </Card.Description>
-          </Card.Header>
-          <Card.Footer class="flex h-full items-end">
-            {#if card.year === 2027}
-              <Button
-                {href}
-                size="sm"
-                class="w-full bg-(--mbo-electric-blue) text-xs text-white hover:border-(--mbo-cardano-blue) hover:bg-(--mbo-cardano-blue)"
-              >
-                View Budget Process
-              </Button>
-            {:else}
-              <Button
-                {href}
-                target={card.vote ? undefined : "_blank"}
-                rel={card.vote ? undefined : "noopener noreferrer"}
-                variant="outline"
-                size="sm"
-                class="w-full text-xs"
-              >
-                View Budget Process
-              </Button>
-            {/if}
-          </Card.Footer>
-        </Card.Root>
-      </div>
+      <Card.Root class="h-full min-w-0">
+        <Card.Header class="flex-1">
+          <Card.Title class="pb-4">Budget Process {card.year}</Card.Title>
+          <Card.Description class="text-black text-xs">
+            This section is dedicated to the {card.year} Cardano Budget Process facilitated by
+            Intersect.
+          </Card.Description>
+        </Card.Header>
+        <Card.Footer class="mt-auto">
+          {#if card.year === 2027}
+            <Button
+              {href}
+              size="sm"
+              class="w-full bg-(--mbo-electric-blue) text-xs text-white hover:border-(--mbo-cardano-blue) hover:bg-(--mbo-cardano-blue)"
+            >
+              View Budget Process
+            </Button>
+          {:else}
+            <Button
+              {href}
+              target={card.vote ? undefined : "_blank"}
+              rel={card.vote ? undefined : "noopener noreferrer"}
+              variant="outline"
+              size="sm"
+              class="w-full text-xs"
+            >
+              View Budget Process
+            </Button>
+          {/if}
+        </Card.Footer>
+      </Card.Root>
     {/each}
   </div>
 </section>
