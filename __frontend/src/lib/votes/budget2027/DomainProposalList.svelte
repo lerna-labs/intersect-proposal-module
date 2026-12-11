@@ -167,13 +167,17 @@
           View all proposals in this domain
         </Button>
       </div>
-      {#if state?.requested && !state?.loaded}
-        <p class="text-muted-foreground text-sm">Loading proposals…</p>
-      {:else if !state?.loaded}
-        <p class="text-muted-foreground text-sm">&nbsp;</p>
-      {:else if state.proposals.length === 0}
-        <p class="text-muted-foreground text-sm">No proposals in this domain yet.</p>
-      {:else}
+      <!-- Reserved height keeps unloaded sections tall enough that the
+           IntersectionObserver (rootMargin 600px) only fires for sections
+           actually near the viewport instead of all of them on first load. -->
+      <div class="min-h-[320px]">
+        {#if state?.requested && !state?.loaded}
+          <p class="text-muted-foreground text-sm">Loading proposals…</p>
+        {:else if !state?.loaded}
+          <p class="text-muted-foreground text-sm">&nbsp;</p>
+        {:else if state.proposals.length === 0}
+          <p class="text-muted-foreground text-sm">No proposals in this domain yet.</p>
+        {:else}
         <Carousel.Root
           opts={{ align: "start" }}
           setApi={(emblaApi) => registerApi(domain._id, emblaApi)}
@@ -205,7 +209,8 @@
             <ArrowRightIcon class="size-4" />
           </button>
         </Carousel.Root>
-      {/if}
+        {/if}
+      </div>
     </section>
   {/each}
 </div>
