@@ -4,6 +4,8 @@
   import { goto } from "$app/navigation";
   import * as Carousel from "#lib/components/ui/carousel/index.js";
   import { Button } from "#lib/components/ui/button/index.js";
+  import ArrowLeftIcon from "@lucide/svelte/icons/arrow-left";
+  import ArrowRightIcon from "@lucide/svelte/icons/arrow-right";
   import DomainProposalCard from "./DomainProposalCard.svelte";
   import { api } from "#stores/sessionManager.js";
   import { queryStringWithLiteralCommas } from "#lib/utils.js";
@@ -16,6 +18,8 @@
   let sectionEls = $state({});
   /** domainId → embla api (non-reactive) */
   let carouselApis = {};
+  /** domainId → { canPrev, canNext } for the custom nav buttons */
+  let navState = $state({});
 
   const PAGE_SIZE = 6;
 
@@ -99,7 +103,18 @@
   function registerApi(domainId, emblaApi) {
     if (!emblaApi) return;
     carouselApis[domainId] = emblaApi;
-    emblaApi.on("select", () => maybeLoadMore(domainId));
+    const updateNav = () => {
+      navState[domainId] = {
+        canPrev: emblaApi.canScrollPrev(),
+        canNext: emblaApi.canScrollNext(),
+      };
+    };
+    emblaApi.on("select", () => {
+      updateNav();
+      maybeLoadMore(domainId);
+    });
+    emblaApi.on("reInit", updateNav);
+    updateNav();
   }
 
   /** Load the next PAGE_SIZE proposals when the user navigates near the end of the loaded slides. */
@@ -146,7 +161,7 @@
         <Button
           variant="outline"
           size="sm"
-          class="shrink-0 border-(--mbo-electric-blue)/50 text-xs text-(--mbo-electric-blue)"
+          class="shrink-0 cursor-pointer border-(--mbo-electric-blue)/50 text-xs text-(--mbo-electric-blue) hover:border-(--mbo-electric-blue) hover:bg-(--mbo-electric-blue) hover:text-white active:border-(--mbo-electric-blue) active:bg-(--mbo-electric-blue) active:text-white"
           onclick={() => viewAllInDomain(domain._id)}
         >
           View all proposals in this domain
@@ -171,10 +186,24 @@
               </Carousel.Item>
             {/each}
           </Carousel.Content>
-          <Carousel.Previous
-            class="-start-4 my-auto bg-background aria-disabled:hidden"
-          />
-          <Carousel.Next class="-end-4 my-auto bg-background aria-disabled:hidden" />
+          <button
+            type="button"
+            aria-label="Previous slide"
+            aria-disabled={!navState[domain?._id]?.canPrev}
+            onclick={() => carouselApis[domain?._id]?.scrollPrev()}
+            class="absolute -start-4 inset-y-0 my-auto inline-flex size-8 cursor-pointer items-center justify-center rounded-full border border-(--mbo-electric-blue) bg-background text-(--mbo-electric-blue) outline-none hover:bg-(--mbo-electric-blue) hover:text-white active:bg-(--mbo-electric-blue) active:text-white aria-disabled:hidden"
+          >
+            <ArrowLeftIcon class="size-4" />
+          </button>
+          <button
+            type="button"
+            aria-label="Next slide"
+            aria-disabled={!navState[domain?._id]?.canNext}
+            onclick={() => carouselApis[domain?._id]?.scrollNext()}
+            class="absolute -end-4 inset-y-0 my-auto inline-flex size-8 cursor-pointer items-center justify-center rounded-full border border-(--mbo-electric-blue) bg-background text-(--mbo-electric-blue) outline-none hover:bg-(--mbo-electric-blue) hover:text-white active:bg-(--mbo-electric-blue) active:text-white aria-disabled:hidden"
+          >
+            <ArrowRightIcon class="size-4" />
+          </button>
         </Carousel.Root>
       {/if}
     </section>
