@@ -1,12 +1,14 @@
 <script>
   import { DepositField } from "@lerna-labs/ekklesia-ui/deposit";
   import { createDepositRequest, depositUrlFor } from "#lib/depositDemo.js";
+  import { getSignInWallet } from "#lib/WalletSigner/signInWallet.js";
 
   let { data } = $props();
 
   const request = createDepositRequest(fetch);
   const urlFor = $derived(depositUrlFor(data.voteId));
   const stakeSession = $derived(data.stakeAddress.startsWith("stake"));
+  const preferredWallet = getSignInWallet();
 
   let value = $state("");
   let snapshot = $state.raw(null);
@@ -47,6 +49,7 @@
       {urlFor}
       networkId={data.networkId}
       stakeAddress={data.stakeAddress}
+      {preferredWallet}
       bind:value
       {onStateChange}
       onSettled={(result) => (settled = result)}
