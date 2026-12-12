@@ -10,7 +10,12 @@ import {
 } from "@emurgo/cardano-serialization-lib-nodejs";
 
 import { newKey, newWallet } from "./harness.js";
-import { depositNetworkOf, instanceIdOf, walletPathDisabledOf } from "../settings.js";
+import {
+  depositDemoOf,
+  depositNetworkOf,
+  instanceIdOf,
+  walletPathDisabledOf,
+} from "../settings.js";
 import { stakeKeyHashOfUserId } from "../stakeKey.js";
 import {
   acknowledgementHash,
@@ -53,6 +58,22 @@ test("the instance switch turns the wallet path off, and an unknown value keeps 
     assert.equal(walletPathDisabledOf({ DEPOSIT_WALLET_PATH_DISABLED: "maybe" }), true);
   } finally {
     console.warn = warn;
+  }
+});
+
+test("the demo page is on only for a vote id on preprod or preview, never on mainnet", () => {
+  const voteId = "64B7F0C2A1D3E4F5A6B7C8D9";
+  const on = { DEPOSIT_DEMO_VOTE_ID: voteId, NETWORK_NAME: "preprod" };
+  assert.deepEqual(depositDemoOf(on), { voteId: voteId.toLowerCase(), networkId: 0 });
+  assert.deepEqual(depositDemoOf({ ...on, NETWORK_NAME: "preview" }), {
+    voteId: voteId.toLowerCase(),
+    networkId: 0,
+  });
+  assert.equal(depositDemoOf({ ...on, NETWORK_NAME: "mainnet", NETWORK_ID: "1" }), null);
+  assert.equal(depositDemoOf({ ...on, NETWORK_NAME: "" }), null);
+  assert.equal(depositDemoOf({ ...on, NETWORK_ID: "1" }), null);
+  for (const value of [undefined, "", "demo", "64b7f0c2a1d3e4f5a6b7c8"]) {
+    assert.equal(depositDemoOf({ ...on, DEPOSIT_DEMO_VOTE_ID: value }), null, String(value));
   }
 });
 

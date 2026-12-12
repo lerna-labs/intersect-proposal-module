@@ -4,6 +4,7 @@
 //   DEPOSIT_WALLET_PATH_DISABLED         true turns the wallet path off for every vote
 //   DEPOSIT_COSIGNER_KEY_FILE            path of the co-signing key file (read by cosigner.js)
 //   DEPOSIT_COSIGNER_RETIRED_KEY_FILES   comma-separated paths of retired co-signing key files
+//   DEPOSIT_DEMO_VOTE_ID                 id of the vote the frontend's deposit demo page uses; unset turns the page off
 
 /** A UUID in 8-4-4-4-12 hex groups. */
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
@@ -65,6 +66,22 @@ export function walletPathDisabledOf(env = process.env) {
     );
   }
   return true;
+}
+
+/**
+ * The deposit demo page's setting: the vote it exercises and the network id the instance's
+ * configuration gives. Never set on mainnet.
+ *
+ * @param {Record<string, string|undefined>} [env]
+ * @returns {{ voteId: string, networkId: 0|1 }|null} null when the page is off: the setting is
+ *   unset or not a vote id, the network is not preprod or preview, or the network is mainnet
+ */
+export function depositDemoOf(env = process.env) {
+  const raw = String(env.DEPOSIT_DEMO_VOTE_ID ?? "").trim();
+  if (raw === "") return null;
+  const network = depositNetworkOf(env);
+  if (!/^[0-9a-f]{24}$/i.test(raw) || !network || network.name === "mainnet") return null;
+  return { voteId: raw.toLowerCase(), networkId: network.networkId };
 }
 
 /**
