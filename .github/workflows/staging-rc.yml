@@ -124,15 +124,20 @@ jobs:
           git ls-files -z -- \
             server.js package.json package-lock.json \
             README.md LICENSE \
-            routes helper schema cron validation mailer backup \
+            routes helper schema cron validation mailer backup deposit \
+            __scripts/admin/ensure-deposit-intent-index.mjs \
             development.config.cjs production.config.cjs \
             ':(exclude)helper/__tests__/**' \
             ':(exclude)mailer/tests/**' ':(exclude)mailer/dev-tests/**' \
+            ':(exclude)deposit/tests/**' \
             > "$RUNNER_TEMP/manifest.lst"
           # The built frontend lands in public/ (adapter-static); it and build-info.json are untracked, so add them explicitly.
           { cat "$RUNNER_TEMP/manifest.lst"; find public -type f -print0; printf 'build-info.json\0'; } \
             | tar --null -T - -czf "$asset"
           tar -xzOf "$asset" build-info.json | node -e 'const b=JSON.parse(require("fs").readFileSync(0,"utf8")); if(!/^[0-9a-f]{7}$/.test(b.gitSha)) process.exit(1)'
+          check_dir="$(mktemp -d)"
+          tar -xzf "$asset" -C "$check_dir"
+          node .github/scripts/check-release-archive.mjs "$check_dir"
           echo "asset=$asset" >> "$GITHUB_OUTPUT"
 
       - name: Discard snapshot bump
