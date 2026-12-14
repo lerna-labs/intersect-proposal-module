@@ -2458,6 +2458,22 @@ components:
           description: >
             Hash of the key the instance co-signs wallet deposits with, or null
             when none is loaded.
+        depositDemo:
+          type: object
+          nullable: true
+          description: >
+            The setting of the frontend's deposit demo page: null unless the
+            instance sets `DEPOSIT_DEMO_VOTE_ID` on preprod or preview, and
+            always null on mainnet.
+          required: [voteId, networkId]
+          properties:
+            voteId:
+              type: string
+              description: Id of the vote the page exercises.
+            networkId:
+              type: integer
+              enum: [0]
+              description: Network id of the instance's configuration.
 
     VersionInfo:
       type: object

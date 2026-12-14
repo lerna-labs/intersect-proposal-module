@@ -34,6 +34,8 @@ A vote whose `depositOptions.walletPathEnabled` is `true` lets a proposer pay it
 
 `DEPOSIT_WALLET_PATH_DISABLED=true` turns the wallet path off for every vote without a release. Proposers can always enter the hash of a deposit transaction made another way.
 
+The frontend has a deposit demo page at `/deposit-demo` for testing the wallet deposit with a real wallet, without a proposal form. It is off unless `DEPOSIT_DEMO_VOTE_ID` names the vote it uses; `GET /health` then serves that id and the instance's network id as `depositDemo`, and the page reads them at run time, so one frontend build serves every instance. The setting is ignored on mainnet, so a production instance never serves the page.
+
 ### Frontend
 
 The SvelteKit frontend lives in `__frontend/` and installs and runs separately:

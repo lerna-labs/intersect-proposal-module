@@ -1138,7 +1138,8 @@ when shutdown begins. The body has exactly these keys in both cases:
   },
   "proposalSignerTypes": ["stake"],
   "maintenanceMessage": null,
-  "depositCosignerKeyHash": null
+  "depositCosignerKeyHash": null,
+  "depositDemo": null
 }
 ```
 
@@ -1154,6 +1155,11 @@ when shutdown begins. The body has exactly these keys in both cases:
 - `maintenanceMessage` is the banner text, or `null` when there is no banner.
 - `depositCosignerKeyHash` is the hash of the key the instance co-signs wallet
   deposits with (§5.10), or `null` when none is loaded.
+- `depositDemo` is `null` unless the instance sets `DEPOSIT_DEMO_VOTE_ID` on
+  preprod or preview. It is then `{ "voteId": "<24 hex characters>",
+  "networkId": 0 }`, the vote the frontend's deposit demo page uses and the
+  network id of the instance's configuration. A mainnet instance always
+  answers `null`.
 - A database connection that reports closed turns readiness `503` at once.
   Otherwise the ping result is reused for 3 seconds, and a ping that has not
   answered within 2 seconds counts as failed.
