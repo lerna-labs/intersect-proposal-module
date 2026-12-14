@@ -4,7 +4,8 @@
 //   DEPOSIT_WALLET_PATH_DISABLED         true turns the wallet path off for every vote
 //   DEPOSIT_COSIGNER_KEY_FILE            path of the co-signing key file (read by cosigner.js)
 //   DEPOSIT_COSIGNER_RETIRED_KEY_FILES   comma-separated paths of retired co-signing key files
-//   DEPOSIT_DEMO_VOTE_ID                 id of the vote the frontend's deposit demo page uses; unset turns the page off
+//   DEPOSIT_DEMO_VOTE_ID                 id of the vote the frontend's deposit demo page uses;
+//                                        unset turns the page off
 
 /** A UUID in 8-4-4-4-12 hex groups. */
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;

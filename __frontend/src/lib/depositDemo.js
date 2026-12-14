@@ -10,14 +10,23 @@ import { api } from "#stores/sessionManager.js";
  */
 export function createDepositRequest(fetchFn) {
   return async (path, { method = "GET", body } = {}) => {
+    let networkError;
+    const recording = async (...args) => {
+      try {
+        return await fetchFn(...args);
+      } catch (err) {
+        networkError = err;
+        throw err;
+      }
+    };
     try {
-      const response = await api.fetch(fetchFn, path, {
+      const response = await api.fetch(recording, path, {
         method,
         ...(body === undefined ? {} : { body: JSON.stringify(body) }),
       });
       return { ok: true, status: response.status, data: await response.json().catch(() => null) };
     } catch (err) {
-      if (typeof err?.status !== "number") throw err;
+      if (networkError !== undefined) throw networkError;
       return {
         ok: false,
         status: err.status,

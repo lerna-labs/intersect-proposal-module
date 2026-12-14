@@ -2472,7 +2472,7 @@ components:
               description: Id of the vote the page exercises.
             networkId:
               type: integer
-              enum: [0, 1]
+              enum: [0]
               description: Network id of the instance's configuration.
 
     VersionInfo:

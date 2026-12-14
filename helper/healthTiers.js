@@ -78,7 +78,8 @@ export function createBoundedCheck(
  * Build the readiness handler. It answers 200 only when the database check passes and every route
  * has loaded, and 503 otherwise. The body carries the status, the network fields, the public
  * sign-in and proposal settings (see getSignInSettings), the hash of the deposit co-signing key
- * (null when none is loaded) and the deposit demo page's setting (null when it is off), and a failing check answers 503 rather than throwing.
+ * (null when none is loaded) and the deposit demo page's setting (null when it is off), and a
+ * failing check answers 503 rather than throwing.
  *
  * @param {object} deps
  * @param {() => boolean | Promise<boolean>} deps.checkDatabase

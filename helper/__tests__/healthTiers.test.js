@@ -79,6 +79,8 @@ test("database connected and routes loaded: both answer 200, readiness carries t
 test("readiness serves the deposit demo setting only when it names a vote on a test network", async () => {
   const voteId = "64b7f0c2a1d3e4f5a6b7c8d9";
   const saved = process.env.DEPOSIT_DEMO_VOTE_ID;
+  const savedName = process.env.NETWORK_NAME;
+  const savedId = process.env.NETWORK_ID;
   try {
     process.env.DEPOSIT_DEMO_VOTE_ID = voteId;
     await withNetwork(() =>
@@ -97,6 +99,10 @@ test("readiness serves the deposit demo setting only when it names a vote on a t
   } finally {
     if (saved === undefined) delete process.env.DEPOSIT_DEMO_VOTE_ID;
     else process.env.DEPOSIT_DEMO_VOTE_ID = saved;
+    if (savedName === undefined) delete process.env.NETWORK_NAME;
+    else process.env.NETWORK_NAME = savedName;
+    if (savedId === undefined) delete process.env.NETWORK_ID;
+    else process.env.NETWORK_ID = savedId;
   }
 });
 

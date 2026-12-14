@@ -127,11 +127,7 @@ export const api = {
           ...(errors != null && { errors }),
           ...(code !== undefined && { code }),
         };
-        throw error(
-          response.status,
-          message,
-          Object.keys(properties).length > 0 ? properties : undefined,
-        );
+        throw error(response.status, message, properties);
       }
 
       return response;
