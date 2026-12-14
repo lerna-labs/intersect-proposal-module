@@ -14,12 +14,13 @@
   let snapshot = $state.raw(null);
   let settled = $state.raw(null);
   let history = $state.raw([]);
+  let nextId = 0;
 
   function onStateChange(next) {
     const last = history.at(-1)?.state ?? null;
     const state = next.intent?.state ?? null;
     if (state !== null && state !== last) {
-      history = [...history, { at: new Date().toISOString(), state }];
+      history = [...history, { id: nextId++, at: new Date().toISOString(), state }];
     }
     snapshot = next;
   }
@@ -30,17 +31,17 @@
     ["Transaction id", snapshot?.intent?.txId],
     ["Intent state", snapshot?.intent?.state],
     ["Confirmed hash", settled?.state === "confirmed" ? settled.txHash : null],
-    ["Deposit code", snapshot?.deposit?.depositCode],
+    ["Message identifier", snapshot?.deposit?.depositCode],
     ["invalidBefore", snapshot?.deposit?.invalidBefore],
     ["invalidHereafter", snapshot?.deposit?.invalidHereafter],
   ]);
 </script>
 
 <section class="container mx-auto max-w-4xl space-y-6 px-4 py-8">
-  <h1>Deposit demo</h1>
+  <h1>Wallet transaction demo</h1>
   <p>
-    This page runs the wallet deposit component against the deposit routes of one vote, for testing.
-    It is served only when the instance's configuration turns it on.
+    This page runs the wallet component against the routes of one vote, for testing. It is served
+    only when the instance's configuration turns it on.
   </p>
 
   {#if stakeSession}
@@ -55,7 +56,7 @@
       onSettled={(result) => (settled = result)}
     />
   {:else}
-    <p class="text-destructive">Sign in with a stake key to use the wallet deposit.</p>
+    <p class="text-destructive">Sign in with a stake key to pay from a wallet.</p>
   {/if}
 
   <div class="space-y-2">
@@ -68,7 +69,7 @@
     </dl>
     {#if history.length > 0}
       <ol class="space-y-1 text-sm">
-        {#each history as entry (entry.at)}
+        {#each history as entry (entry.id)}
           <li><code class="font-mono select-all">{entry.at} {entry.state}</code></li>
         {/each}
       </ol>
