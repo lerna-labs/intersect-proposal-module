@@ -44,7 +44,7 @@
         {#snippet popover()}
           Looking at the 2027 budget
           <a
-            href="https://product-committee.mypinata.cloud/ipfs/bafkreiewgqs6c25nk7gtzlf5udrqumpiqnbxhix7tu4yvssr2lgxgs3k2m"
+            href="https://product.cardano.intersectmbo.org/2027%20Objectives/2027%20Objectives%20Framework/"
             target="_blank"
             class="link"
           >
@@ -77,7 +77,7 @@
           Provide a rationale about why that domain aligns the most to your proposal and how your
           proposal supports it. Look also at the
           <a
-            href="https://product-committee.mypinata.cloud/ipfs/bafkreiewgqs6c25nk7gtzlf5udrqumpiqnbxhix7tu4yvssr2lgxgs3k2m"
+            href="https://product.cardano.intersectmbo.org/2027%20Objectives/2027%20Objectives%20Framework/"
             target="_blank"
             class="link"
           >
@@ -104,7 +104,7 @@
         {/snippet}
         {#snippet popover()}
           Looking at the <a
-            href="https://product-committee.mypinata.cloud/ipfs/bafkreiewgqs6c25nk7gtzlf5udrqumpiqnbxhix7tu4yvssr2lgxgs3k2m"
+            href="https://product.cardano.intersectmbo.org/2027%20Objectives/2027%20Objectives%20Framework/"
             target="_blank"
             class="link"
           >
