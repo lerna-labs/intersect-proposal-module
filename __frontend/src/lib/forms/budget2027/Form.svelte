@@ -14,11 +14,23 @@
   import FormLegalDeclarations from "./FormLegalDeclarations.svelte";
   import TreasuryDonationAcknowledgmentModal from "./TreasuryDonationAcknowledgmentModal.svelte";
   import { normalizeWorkPackage } from "./workPackageUtils.js";
+  import { acknowledgementOf, fillAcknowledgementPlaceholders } from "#lib/deposit.js";
   let { vote, proposal, onSave, validationErrors, formRef = $bindable(), onCancel } = $props();
 
   const domains = $derived(vote?.metaData?.strategyFramework?.domains ?? []);
   const formTitle = $derived(proposal?._id ? "Edit Proposal" : "New Proposal");
   const showTreasuryModal = $derived(vote?.form === "budget2027" && !proposal?._id);
+  const treasuryAcknowledgement = $derived(acknowledgementOf(vote));
+  const treasuryAcknowledgementText = $derived(
+    treasuryAcknowledgement
+      ? fillAcknowledgementPlaceholders(treasuryAcknowledgement.text, vote)
+      : null,
+  );
+  const treasuryAcknowledgementCheckboxLabel = $derived(
+    treasuryAcknowledgement
+      ? fillAcknowledgementPlaceholders(treasuryAcknowledgement.checkboxLabel, vote)
+      : null,
+  );
   let treasuryAcknowledged = $state(false);
   let openTreasuryModal = $state(false);
 
@@ -415,6 +427,9 @@
 {#if showTreasuryModal && !treasuryAcknowledged}
   <TreasuryDonationAcknowledgmentModal
     bind:open={openTreasuryModal}
+    acknowledgementText={treasuryAcknowledgementText}
+    acknowledgementVersion={treasuryAcknowledgement?.version ?? null}
+    acknowledgementCheckboxLabel={treasuryAcknowledgementCheckboxLabel}
     onContinue={() => {
       treasuryAcknowledged = true;
       openTreasuryModal = false;

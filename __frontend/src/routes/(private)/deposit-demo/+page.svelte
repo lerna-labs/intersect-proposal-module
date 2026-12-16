@@ -1,6 +1,6 @@
 <script>
   import { DepositField } from "@lerna-labs/ekklesia-ui/deposit";
-  import { createDepositRequest, depositUrlFor } from "#lib/depositDemo.js";
+  import { createDepositRequest, depositUrlFor } from "#lib/deposit.js";
   import { getSignInWallet } from "#lib/WalletSigner/signInWallet.js";
 
   let { data } = $props();

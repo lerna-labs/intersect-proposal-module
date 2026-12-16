@@ -10,7 +10,16 @@
   import Checkbox from "#lib/components/form/Checkbox.svelte";
   import { Separator } from "#lib/components/ui/separator/index.js";
 
-  let { open = $bindable(false), onContinue, onCancel } = $props();
+  let {
+    open = $bindable(false),
+    onContinue,
+    onCancel,
+    /** Rendered acknowledgement copy from the vote's depositOptions.acknowledgement, or null to
+        fall back to the built-in copy. */
+    acknowledgementText = null,
+    acknowledgementVersion = null,
+    acknowledgementCheckboxLabel = null,
+  } = $props();
 
   let acknowledged = $state(false);
 </script>
@@ -50,31 +59,41 @@
             <Card.Title class="text-red-600">IMPORTANT</Card.Title>
           </Card.Header>
           <Card.Content class="space-y-4 pt-0 text-black!">
-            <p class="mb-3">
-              To reduce potential spam and confirm proposer commitment, you'll need to submit a
-              non-refundable <strong> 1,000 ADA donation to the treasury </strong>
-              and be logged in to this portal with
-              <strong>the same wallet you used to submit the donation.</strong>
-              In the last step of this process you'll be asked to provide proof for this donation.
-            </p>
-            <p class="mb-3">A separate donation is required for each proposal.</p>
-            <p class="mb-4">
-              Read how to in
-              <a
-                href="https://docs.hydra-voting.intersectmbo.org/budget-process/2026-budget-process-guides/budget-proposal-submission/how-to-donate-to-the-cardano-treasury-1-000-ada"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="link"
-              >
-                this guide.
-              </a>
-            </p>
+            {#if acknowledgementText}
+              <p class="mb-3 whitespace-pre-line">{acknowledgementText}</p>
+              {#if acknowledgementVersion}
+                <p class="text-muted-foreground mb-3 text-xs">
+                  Acknowledgement version: {acknowledgementVersion}
+                </p>
+              {/if}
+            {:else}
+              <p class="mb-3">
+                To reduce potential spam and confirm proposer commitment, you'll need to submit a
+                non-refundable <strong> 1,000 ADA donation to the treasury </strong>
+                and be logged in to this portal with
+                <strong>the same wallet you used to submit the donation.</strong>
+                In the last step of this process you'll be asked to provide proof for this donation.
+              </p>
+              <p class="mb-3">A separate donation is required for each proposal.</p>
+              <p class="mb-4">
+                Read how to in
+                <a
+                  href="https://docs.hydra-voting.intersectmbo.org/budget-process/2026-budget-process-guides/budget-proposal-submission/how-to-donate-to-the-cardano-treasury-1-000-ada"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="link"
+                >
+                  this guide.
+                </a>
+              </p>
+            {/if}
 
             <Separator class="my-4" />
             <Checkbox
               id="treasury-acknowledgment"
               bind:value={acknowledged}
-              label="I agree this donation does not guarantee approval, success on-chain, or that Intersect will raise a governance action on your behalf, even if your proposal hits the 67% threshold."
+              label={acknowledgementCheckboxLabel ??
+                "I agree this donation does not guarantee approval, success on-chain, or that Intersect will raise a governance action on your behalf, even if your proposal hits the 67% threshold."}
               class="mb-2"
             />
           </Card.Content>
