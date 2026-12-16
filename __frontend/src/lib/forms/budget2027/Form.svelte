@@ -113,6 +113,7 @@
       admin === "Intersect"
         ? [
             ["metaData", "administrator"],
+            ["metaData", "paymentCurrency"],
             ["metaData", "intersectAdministratorFeeConsent"],
             ["metaData", "contractingParty"],
             ["metaData", "primaryContact"],
@@ -177,6 +178,7 @@
       treasuryRepaymentCircumstances: "",
       priorFunding: "",
       administrator: "Intersect",
+      paymentCurrency: "ADA",
       intersectAdministratorFeeConsent: false,
       otherAdministrator: "",
       contractingParty: {
@@ -412,7 +414,13 @@
       }
     }
     const isIntersect = formData.metaData?.administrator === "Intersect";
-    const totalBudget = isIntersect ? Math.round(grandTotalAda * 1.03) : Math.round(grandTotalAda);
+    // Intersect fee is added on top of the work-package sum: 3% for ADA, 4% (3% admin + 1%
+    // stablecoin conversion) for USDM/USDCx.
+    const isStablecoin =
+      formData.metaData?.paymentCurrency === "USDM" ||
+      formData.metaData?.paymentCurrency === "USDCx";
+    const feeMultiplier = isIntersect ? (isStablecoin ? 1.04 : 1.03) : 1;
+    const totalBudget = Math.round(grandTotalAda * feeMultiplier);
     const payload = { ...formData, status };
     payload.metaData = { ...payload.metaData, totalBudget };
     return payload;

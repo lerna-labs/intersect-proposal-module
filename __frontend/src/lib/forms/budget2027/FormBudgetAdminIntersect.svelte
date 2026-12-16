@@ -5,7 +5,7 @@
   import SelectCountries from "#lib/components/form/SelectCountries.svelte";
   import * as AlertDialog from "#lib/components/ui/alert-dialog/index.js";
   import { Button } from "#lib/components/ui/button/index.js";
-  let { formData = $bindable(), validationErrors } = $props();
+  let { formData = $bindable(), proposal, validationErrors } = $props();
 
   const COMPANY_FIELDS = [
     "legalEntityName",
@@ -83,6 +83,17 @@
 
   const metaErrors = $derived(validationErrors?.properties?.metaData?.properties ?? {});
   const feeConsentErrors = $derived({ properties: metaErrors });
+  const paymentCurrencyErrors = $derived({ properties: metaErrors });
+
+  const paymentCurrency = $derived(formData.metaData.paymentCurrency ?? "ADA");
+  const isStablecoin = $derived(paymentCurrency === "USDM" || paymentCurrency === "USDCx");
+  /** Currency is final once the proposal is live (locked like the rest of the section). */
+  const readOnly = $derived(proposal?.status === "live");
+  const feeConsentLabel = $derived(
+    isStablecoin
+      ? "I understand and agree that a 3% administration fee and an additional 1% stablecoin conversion fee (4% in total) will be added to my proposal budget."
+      : "I understand and agree that a 3% administration fee will be added to my proposal budget.",
+  );
   const contractingPartyErrors = $derived({
     properties:
       validationErrors?.properties?.metaData?.properties?.contractingParty?.properties ?? {},
@@ -114,10 +125,75 @@
   </a>
 </p>
 
+<h3 class="mt-8">
+  In which currency would you prefer to receive payments if your proposal is approved?
+</h3>
+
+<p class="text-muted-foreground mb-4 text-sm">
+  Select your preferred payment currency. Intersect applies a standard 3% administration fee,
+  regardless of the selected currency. If you choose to receive payments in stablecoins, an
+  additional 1% stablecoin conversion fee will apply.
+</p>
+<p class="text-muted-foreground mb-4 text-sm">
+  Only one currency can be selected per proposal. Your currency selection is final once the contract
+  is signed.
+</p>
+
+{#if readOnly}
+  <p class="mb-4 text-sm">
+    <span class="font-medium">Preferred Payment Currency:</span>
+    {paymentCurrency}
+  </p>
+{:else}
+  <RadioGroup
+    id="paymentCurrency"
+    bind:value={formData.metaData.paymentCurrency}
+    label="Preferred Payment Currency"
+    description="Choose the currency in which you wish to receive payment. Stablecoin payment incur additional 1% conversation fee"
+    required
+    options={[
+      { value: "ADA", label: "ADA" },
+      { value: "USDM", label: "USDM" },
+      { value: "USDCx", label: "USDCx" },
+    ]}
+    validationErrors={paymentCurrencyErrors}
+    class="mb-4"
+  />
+{/if}
+
+<div class="mb-6 overflow-x-auto rounded-md border bg-white">
+  <table class="w-full caption-bottom border-collapse text-xs">
+    <thead>
+      <tr class="border-b">
+        <th class="h-9 px-3 text-left align-middle font-medium">Fee</th>
+        <th class="h-9 px-3 text-right align-middle font-medium">ADA</th>
+        <th class="h-9 px-3 text-right align-middle font-medium">Stablecoins</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr class="border-b">
+        <td class="p-3 font-medium">Administration fee</td>
+        <td class="p-3 text-right">3%</td>
+        <td class="p-3 text-right">3%</td>
+      </tr>
+      <tr class="border-b">
+        <td class="p-3 font-medium">Stablecoin conversion fee</td>
+        <td class="p-3 text-right">—</td>
+        <td class="p-3 text-right">1%</td>
+      </tr>
+      <tr>
+        <td class="p-3 font-medium">Total applicable fees</td>
+        <td class="p-3 text-right font-medium">3%</td>
+        <td class="p-3 text-right font-medium">4%</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
 <Checkbox
   id="intersectAdministratorFeeConsent"
   bind:value={formData.metaData.intersectAdministratorFeeConsent}
-  label="I understand and agree a 3% fee will be added to the proposal total budget."
+  label={feeConsentLabel}
   required
   validationErrors={feeConsentErrors}
 />

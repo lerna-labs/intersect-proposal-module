@@ -34,10 +34,24 @@
 
   const administrator = $derived(formData.metaData?.administrator ?? "");
   const isIntersect = $derived(administrator === "Intersect");
-  // When Intersect: 3% admin fee and total with fee (whole ADA)
-  const adminFeeAda = $derived(Math.round(grandTotalAda * 0.03));
-  const totalWithFeeAda = $derived(Math.round(grandTotalAda * 1.03));
+  // When Intersect the fee is added on top: 3% admin fee for ADA; USDM/USDCx add a 1% stablecoin
+  // conversion fee (4% total). Legacy proposals without paymentCurrency count as ADA.
+  const isStablecoin = $derived(
+    formData.metaData?.paymentCurrency === "USDM" || formData.metaData?.paymentCurrency === "USDCx",
+  );
+  const adminFeeAda = $derived(isIntersect ? Math.round(grandTotalAda * 0.03) : 0);
+  const conversionFeeAda = $derived(
+    isIntersect && isStablecoin ? Math.round(grandTotalAda * 0.01) : 0,
+  );
+  const totalWithFeeAda = $derived(
+    isIntersect
+      ? Math.round(grandTotalAda * (isStablecoin ? 1.04 : 1.03))
+      : Math.round(grandTotalAda),
+  );
   const adminFeeUsd = $derived(conversionRateNum != null ? adminFeeAda * conversionRateNum : null);
+  const conversionFeeUsd = $derived(
+    conversionRateNum != null ? conversionFeeAda * conversionRateNum : null,
+  );
   const totalWithFeeUsd = $derived(
     conversionRateNum != null ? totalWithFeeAda * conversionRateNum : null,
   );
@@ -98,7 +112,7 @@
       <tfoot>
         {#if isIntersect}
           <tr class="bg-(--mbo-tangy-blue) font-medium text-white">
-            <td class="p-3 font-medium">Intersect Budget Administration fee</td>
+            <td class="p-3 font-medium">Intersect Budget Administration fee (3%)</td>
             <td class="p-3 text-right tabular-nums">
               {formatAda(adminFeeAda)}
             </td>
@@ -106,6 +120,17 @@
               {adminFeeUsd != null ? "$" + formatUsd(adminFeeUsd) : "—"}
             </td>
           </tr>
+          {#if isStablecoin}
+            <tr class="bg-(--mbo-tangy-blue) font-medium text-white">
+              <td class="p-3 font-medium">Stablecoin conversion fee (1%)</td>
+              <td class="p-3 text-right tabular-nums">
+                {formatAda(conversionFeeAda)}
+              </td>
+              <td class="p-3 text-right tabular-nums">
+                {conversionFeeUsd != null ? "$" + formatUsd(conversionFeeUsd) : "—"}
+              </td>
+            </tr>
+          {/if}
         {/if}
         <tr class="bg-(--mbo-cardano-blue) font-medium text-white">
           <td class="p-3 font-medium">Total budget</td>

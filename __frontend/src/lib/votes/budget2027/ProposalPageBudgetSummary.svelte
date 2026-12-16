@@ -92,9 +92,25 @@
   const grandTotalAda = $derived(wpTotals.reduce((sum, t) => sum + (t ?? 0), 0));
   const administrator = $derived(proposal?.metaData?.administrator ?? "");
   const isIntersect = $derived(administrator === "Intersect" || administrator === "Yes");
-  const adminFeeAda = $derived(Math.round(grandTotalAda * 0.03));
-  const totalWithFeeAda = $derived(Math.round(grandTotalAda * 1.03));
+  // Intersect fee is added on top of the work-package sum: 3% for ADA, 4% (3% admin + 1% stablecoin
+  // conversion) for USDM/USDCx. Legacy proposals without paymentCurrency count as ADA.
+  const isStablecoin = $derived(
+    proposal?.metaData?.paymentCurrency === "USDM" ||
+      proposal?.metaData?.paymentCurrency === "USDCx",
+  );
+  const adminFeeAda = $derived(isIntersect ? Math.round(grandTotalAda * 0.03) : 0);
+  const conversionFeeAda = $derived(
+    isIntersect && isStablecoin ? Math.round(grandTotalAda * 0.01) : 0,
+  );
+  const totalWithFeeAda = $derived(
+    isIntersect
+      ? Math.round(grandTotalAda * (isStablecoin ? 1.04 : 1.03))
+      : Math.round(grandTotalAda),
+  );
   const adminFeeUsd = $derived(conversionRateNum != null ? adminFeeAda * conversionRateNum : null);
+  const conversionFeeUsd = $derived(
+    conversionRateNum != null ? conversionFeeAda * conversionRateNum : null,
+  );
   const totalWithFeeUsd = $derived(
     conversionRateNum != null ? totalWithFeeAda * conversionRateNum : null,
   );
@@ -186,7 +202,7 @@
                 >
                   <td class="p-3" colspan="3">
                     <div class="flex items-baseline justify-between gap-2">
-                      <span class="font-medium"> Intersect Budget Administration fee </span>
+                      <span class="font-medium"> Intersect Budget Administration fee (3%) </span>
                       <span class="text-right tabular-nums">
                         {formatAda(adminFeeAda)} ADA
                         <br />
@@ -197,6 +213,23 @@
                     </div>
                   </td>
                 </tr>
+                {#if isStablecoin}
+                  <tr class="bg-[#B5C0FF] font-medium text-(--mbo-cardano-blue)">
+                    <td class="p-3" colspan="3">
+                      <div class="flex items-baseline justify-between gap-2">
+                        <span class="font-medium"> Stablecoin conversion fee (1%) </span>
+                        <span class="text-right tabular-nums">
+                          {formatAda(conversionFeeAda)} ADA
+                          <br />
+                          <span class="text-xs text-(--mbo-cardano-blue)/60">
+                            {conversionFeeUsd != null ? "$" + formatUsd(conversionFeeUsd) : "—"} (ADA/USD
+                            {conversionRateNum})
+                          </span>
+                        </span>
+                      </div>
+                    </td>
+                  </tr>
+                {/if}
               {/if}
               <tr class="bg-(--mbo-cardano-blue) font-medium text-white">
                 <td class="p-3" colspan="3">

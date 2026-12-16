@@ -310,6 +310,12 @@ const metaDataSchema = z
     independentAudits: z.string().max(1000).optional().default(""),
     /** Budget Admin: administrator choice, contracting party, primary contact, signatory, KYC. */
     administrator: z.string().optional().default(""),
+    /**
+     * Preferred payment currency when Intersect is the administrator: ADA (3% fee) or a
+     * stablecoin (USDM/USDCx, 4% = 3% admin + 1% conversion). Defaults to ADA so legacy
+     * proposals without the field keep their existing 3% total. Ignored for Other.
+     */
+    paymentCurrency: z.enum(["ADA", "USDM", "USDCx"]).optional().default("ADA"),
     intersectAdministratorFeeConsent: z.boolean().optional().default(false),
     otherAdministrator: z.string().max(4000).optional().default(""),
     contractingParty: contractingPartySchema.optional().default({}),
@@ -339,12 +345,25 @@ const metaDataSchema = z
       });
       return; // Do not validate contracting party, contact, signatory, KYC until administrator is selected
     }
-    if (admin === "Intersect" && data.intersectAdministratorFeeConsent !== true) {
-      ctx.addIssue({
-        code: z.ZodIssueCode.custom,
-        path: ["intersectAdministratorFeeConsent"],
-        message: "You must agree to the Intersect administration fee",
-      });
+    if (admin === "Intersect") {
+      const currency = data.paymentCurrency ?? "ADA";
+      if (!["ADA", "USDM", "USDCx"].includes(currency)) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ["paymentCurrency"],
+          message: "Preferred payment currency must be ADA, USDM or USDCx",
+        });
+      }
+      if (data.intersectAdministratorFeeConsent !== true) {
+        const isStablecoin = currency === "USDM" || currency === "USDCx";
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ["intersectAdministratorFeeConsent"],
+          message: isStablecoin
+            ? "You must agree to the 4% Intersect fee (3% administration fee + 1% stablecoin conversion fee)"
+            : "You must agree to the 3% Intersect administration fee",
+        });
+      }
     }
     if (admin === "Other") {
       const other = (data.otherAdministrator ?? "").trim();
@@ -509,7 +528,8 @@ const metaDataSchema = z
         message: "Third party assurers (independent audits) is required",
       });
     }
-    // Total budget must equal sum of work package budget rows (whole ADA); when Intersect, sum includes 3% admin fee
+    // Total budget must equal sum of work package budget rows (whole ADA); when Intersect, the fee is
+    // added on top: 3% admin fee for ADA, 4% (3% admin + 1% stablecoin conversion) for USDM/USDCx
     const workPackages = data.proposalDetails?.workPackages ?? [];
     let sumAda = 0;
     for (const pkg of workPackages) {
@@ -523,8 +543,11 @@ const metaDataSchema = z
       }
     }
     const adminForTotal = (data.administrator ?? "").trim();
-    const expectedTotal =
-      adminForTotal === "Intersect" ? Math.round(sumAda * 1.03) : Math.round(sumAda);
+    const isStablecoinTotal =
+      adminForTotal === "Intersect" &&
+      (data.paymentCurrency === "USDM" || data.paymentCurrency === "USDCx");
+    const feeMultiplier = adminForTotal === "Intersect" ? (isStablecoinTotal ? 1.04 : 1.03) : 1;
+    const expectedTotal = Math.round(sumAda * feeMultiplier);
     const totalBudgetRounded =
       typeof data.totalBudget === "number" && Number.isFinite(data.totalBudget)
         ? Math.round(data.totalBudget)
@@ -536,8 +559,9 @@ const metaDataSchema = z
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
         path: ["totalBudget"],
-        message:
-          adminForTotal === "Intersect"
+        message: isStablecoinTotal
+          ? "Total budget must equal the sum of all work package budget line items plus the 4% Intersect fee (3% administration fee + 1% stablecoin conversion fee)."
+          : adminForTotal === "Intersect"
             ? "Total budget must equal the sum of all work package budget line items plus 3% Intersect administration fee."
             : "Total budget must equal the sum of all work package budget line items",
       });

@@ -53,13 +53,23 @@ function pick(arr, i) {
   return arr[i % arr.length];
 }
 
+const PAYMENT_CURRENCIES = ["ADA", "USDM", "USDCx"];
+
 function dummyMetaData(domain, index) {
   const cap = Number(domain.spendingCapAda) || 1;
   // Vary the requested amount so "% requested" differs across cards: 2%–45% of the domain cap.
   const pct = 2 + ((index * 13) % 44);
-  const totalBudget = Math.round((cap * pct) / 100);
+  const base = Math.round((cap * pct) / 100);
+  // Mix payment currencies across dummies so both fee paths (3% ADA / 4% stablecoin) are visible.
+  const paymentCurrency = PAYMENT_CURRENCIES[index % PAYMENT_CURRENCIES.length];
+  const feeMultiplier = paymentCurrency === "ADA" ? 1.03 : 1.04;
   const duration = 6 + (index % 3) * 6;
   const wpName = `${pick(WORK_TITLES, index)} — ${domain.title.split(" ")[0]}`;
+  // Work-package rows sum to 0.6 * base; the Intersect fee is added on top of that sum.
+  const coreTeamUnitPrice = Math.max(1, Math.round(base / 20));
+  const contingencyUnitPrice = Math.max(1, Math.round(base / 10));
+  const rowSum = 10 * coreTeamUnitPrice + contingencyUnitPrice;
+  const totalBudget = Math.round(rowSum * feeMultiplier);
   return {
     trackRecord: "Dummy track record for local UI testing.",
     estimatedDuration: duration,
@@ -84,16 +94,16 @@ function dummyMetaData(domain, index) {
               name: "Core team",
               description: "Dummy labor line item.",
               quantity: 10,
-              unitPrice: Math.max(1, Math.round(totalBudget / 20)),
-              total: 0,
+              unitPrice: coreTeamUnitPrice,
+              total: 10 * coreTeamUnitPrice,
             },
             {
               costCategory: pick(COST_CATEGORIES, index + 3),
               name: "Contingency",
               description: "Dummy contingency line item.",
               quantity: 1,
-              unitPrice: Math.max(1, Math.round(totalBudget / 10)),
-              total: 0,
+              unitPrice: contingencyUnitPrice,
+              total: contingencyUnitPrice,
             },
           ],
           milestones: [
@@ -114,7 +124,9 @@ function dummyMetaData(domain, index) {
       links: [],
     },
     contractingParty: { legalEntityType: index % 2 === 0 ? "Company" : "Individual" },
-    administrator: "intersect",
+    administrator: "Intersect",
+    paymentCurrency,
+    intersectAdministratorFeeConsent: true,
     supportingInfoLinks: [],
     treasuryRepayment: "No",
     treasuryRepaymentCircumstances: "",

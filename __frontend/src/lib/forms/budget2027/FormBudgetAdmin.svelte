@@ -25,6 +25,7 @@
 
   function getInitialAdminSection() {
     return {
+      paymentCurrency: "ADA",
       intersectAdministratorFeeConsent: false,
       otherAdministrator: "",
       contractingParty: { ...INITIAL_CONTRACTING_PARTY },
@@ -42,6 +43,7 @@
   function hasAdminSectionData(data) {
     const m = data?.metaData;
     if (!m) return false;
+    if ((m.paymentCurrency ?? "ADA") !== "ADA") return true;
     if (m.intersectAdministratorFeeConsent === true) return true;
     if (typeof m.otherAdministrator === "string" && m.otherAdministrator.trim() !== "") return true;
     const cp = m.contractingParty;
@@ -136,6 +138,7 @@
 
   function confirmReset() {
     const initial = getInitialAdminSection();
+    formData.metaData.paymentCurrency = initial.paymentCurrency;
     formData.metaData.intersectAdministratorFeeConsent = initial.intersectAdministratorFeeConsent;
     formData.metaData.otherAdministrator = initial.otherAdministrator;
     Object.assign(formData.metaData.contractingParty, initial.contractingParty);
