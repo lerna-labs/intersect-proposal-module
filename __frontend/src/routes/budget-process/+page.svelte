@@ -3,8 +3,7 @@
   import { Button } from "#lib/components/ui/button/index.js";
   import PageMetadata from "#lib/components/PageMetadata.svelte";
 
-  // TODO(Phase 0): replace with the official external URL for the 2025 budget process card.
-  const BUDGET_2025_URL = "https://budgetcommittee.docs.intersectmbo.org/";
+  const BUDGET_2025_URL = "https://intersect.ekklesia.vote/ballots/680d1b63565577986442d123/proposals";
 
   let { data } = $props();
   let votes = $derived(data.votes ?? []);
