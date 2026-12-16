@@ -2,7 +2,7 @@
  * Create or update the Cardano Budget 2027 vote (slug: cardano-budget-2027) with
  * placeholder 2027 UTC windows (mirrors the 2026 schedule, to be replaced with the
  * official 2027 windows once published), deposit options, and domain metadata from
- * domains.json.
+ * budget2027-domains.json.
  *
  * Fill ADMINS with Bech32 stake addresses before running.
  *
@@ -25,7 +25,7 @@ import { connectToDatabase, disconnectFromDatabase } from "../helper/dbManager.j
 import { isDuplicateKeyError } from "../helper/mongoErrors.js";
 import { Vote } from "../schema/Vote.js";
 
-const DOMAINS_JSON_PATH = path.join(__dirname, "domains.json");
+const DOMAINS_JSON_PATH = path.join(__dirname, "budget2027-domains.json");
 
 const SLUG = "cardano-budget-2027";
 const TITLE = "Cardano Budget Process 2027";
@@ -74,7 +74,7 @@ const SEARCH_OPTIONS = [
 ];
 
 /**
- * Read domains.json and return the domains array
+ * Read budget2027-domains.json and return the domains array
  * { _id, title, description, spendingCapAda, approxUsd, percentageOfNcl, sortOrder }.
  * Array order defines sortOrder (starting at 1).
  */
@@ -83,19 +83,19 @@ function buildDomainsFromJson() {
   try {
     data = JSON.parse(readFileSync(DOMAINS_JSON_PATH, "utf8"));
   } catch (e) {
-    throw new Error(`Could not read/parse domains.json at ${DOMAINS_JSON_PATH}: ${e.message}`);
+    throw new Error(`Could not read/parse budget2027-domains.json at ${DOMAINS_JSON_PATH}: ${e.message}`);
   }
   if (!Array.isArray(data) || data.length === 0) {
-    throw new Error("domains.json must be a non-empty JSON array.");
+    throw new Error("budget2027-domains.json must be a non-empty JSON array.");
   }
   return data.map((entry, i) => {
     const title = typeof entry?.title === "string" ? entry.title.trim() : "";
     if (!title) {
-      throw new Error(`domains.json entry #${i + 1} is missing a non-empty "title".`);
+      throw new Error(`budget2027-domains.json entry #${i + 1} is missing a non-empty "title".`);
     }
     for (const key of ["spendingCapAda", "approxUsd", "percentageOfNcl"]) {
       if (typeof entry?.[key] !== "number" || !Number.isFinite(entry[key])) {
-        throw new Error(`domains.json entry "${title}" has invalid numeric "${key}".`);
+        throw new Error(`budget2027-domains.json entry "${title}" has invalid numeric "${key}".`);
       }
     }
     return {
@@ -165,7 +165,7 @@ async function main() {
       domains = existing.metaData.strategyFramework.domains;
       console.log(`Keeping ${domains.length} existing domain(s) on vote (re-run safe).`);
     } else {
-      console.log("Building domains from domains.json...");
+      console.log("Building domains from budget2027-domains.json...");
       domains = buildDomainsFromJson();
       console.log(`Built ${domains.length} domains.`);
     }

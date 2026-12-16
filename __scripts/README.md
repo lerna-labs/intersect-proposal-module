@@ -44,6 +44,7 @@ node __scripts/admin/ensure-vote-slug-unique-index.mjs
 
 | File | Used by |
 |------|---------|
-| `categories.csv` | Budget pillar metadata (`setup-budget2026.js`, `setup-budget2027.js`). |
+| `budget2026-categories.csv` | Budget 2026 pillar metadata (`setup-budget2026.js` only). |
+| `budget2027-domains.json` | Budget 2027 domain metadata (`setup-budget2027.js` only). |
 | `countries.json` | `seedCountries.js`. |
 | `regions.json` | `seedRegions.js`. |

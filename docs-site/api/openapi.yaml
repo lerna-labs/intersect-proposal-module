@@ -2840,7 +2840,10 @@ components:
                 type: string
                 description: >
                   Path within this cycle holding the option list, when the
-                  values come from the cycle rather than a fixed set.
+                  values come from the cycle rather than a fixed set. For the
+                  budget cycles this is `metaData.strategyFramework.pillars`
+                  on cardano-budget-2026 and
+                  `metaData.strategyFramework.domains` on cardano-budget-2027.
               optionValueKey:
                 type: string
               optionLabelKey:
@@ -2862,8 +2865,11 @@ components:
         metaData:
           type: object
           description: >
-            Cycle-specific configuration, such as the pillar list a proposal
-            form offers. Shape varies by cycle.
+            Cycle-specific configuration. Shape varies by cycle: the budget
+            cycles store their selectable strategy entries here —
+            `metaData.strategyFramework.pillars` on cardano-budget-2026 and
+            `metaData.strategyFramework.domains` (each with a spending cap)
+            on cardano-budget-2027.
         createdAt:
           type: string
           format: date-time
@@ -3393,7 +3399,11 @@ components:
           type: object
           description: >
             The body of the proposal. Its fields are defined by the cycle's
-            form and validated on submit, so the shape varies by cycle. Fields
+            form and validated on submit, so the shape varies by cycle. For
+            the budget cycles the selected strategy entries live under
+            `metaData.strategyFramework.pillars` on cardano-budget-2026 and
+            `metaData.strategyFramework.domains` on cardano-budget-2027 (arrays
+            of ObjectIds referencing the cycle's `metaData` lists). Fields
             the cycle marks as non-public are stripped for callers other than
             the proposer and the cycle's admins.
         withdrawalDetails:

@@ -59,7 +59,7 @@ Implementation: [../schema/Vote.js](../schema/Vote.js).
 | Sort options | `sortOptions` | No | Array | Optional; defaults to title / commentCount / submittedAt / updatedAt. |
 | Filter options | `filterOptions` | No | Array | Optional SearchFilter config; defaults include status filter. |
 | Search options | `searchOptions` | No | Array | Optional free-text search fields; defaults include title, summary, proposerId, `_id`. |
-| Meta data | `metaData` | No | Mixed | Vote-specific payload (e.g. strategyFramework.pillars). |
+| Meta data | `metaData` | No | Mixed | Vote-specific payload, e.g. `strategyFramework.pillars` (cardano-budget-2026) or `strategyFramework.domains` (cardano-budget-2027). |
 | (timestamps)      | `createdAt`, `updatedAt` | —        | Date            | Set by Mongoose `timestamps: true`.                                                                                                                                             |
 
 ---
