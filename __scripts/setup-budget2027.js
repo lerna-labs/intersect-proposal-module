@@ -120,8 +120,8 @@ function buildDomainsFromJson() {
  */
 function budget2027VoteDates() {
   return {
-    submissionStartDate: new Date(Date.UTC(2027, 3, 16, 12, 0, 0)),
-    submissionEndDate: new Date(Date.UTC(2027, 4, 8, 12, 0, 0)),
+    submissionStartDate: new Date(Date.UTC(2026, 11, 15, 0, 0, 0)),
+    submissionEndDate: new Date(Date.UTC(2027, 0, 5, 23, 59, 59)),
     feedbackStartDate: new Date(Date.UTC(2027, 3, 16, 12, 0, 0)),
     feedbackEndDate: new Date(Date.UTC(2027, 4, 22, 12, 0, 0)),
     reviewStartDate: new Date(Date.UTC(2027, 4, 8, 12, 0, 0)),
