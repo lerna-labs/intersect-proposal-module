@@ -41,9 +41,7 @@
   const submittedAt = $derived(proposal?.submittedAt);
   const updatedAt = $derived(proposal?.updatedAt);
 
-  const selectedDomainIds = $derived(
-    proposal?.metaData?.strategyFramework?.domains ?? [],
-  );
+  const selectedDomainIds = $derived(proposal?.metaData?.strategyFramework?.domains ?? []);
   const selectedDomains = $derived.by(() => {
     const ids = Array.isArray(selectedDomainIds) ? selectedDomainIds : [];
     const options = Array.isArray(domains) ? domains : [];
@@ -143,7 +141,7 @@
                   </div>
                 </div>
               {/each}
-              <Button variant="outline" size="sm" class="mb-2 mt-2 text-xs" href="#budget-summary">
+              <Button variant="outline" size="sm" class="mt-2 mb-2 text-xs" href="#budget-summary">
                 View Budget Summary
               </Button>
             </div>

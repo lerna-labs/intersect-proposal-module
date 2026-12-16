@@ -140,7 +140,9 @@
           <Card.Content class="space-y-1 p-0 pt-0">
             <div class="text-md font-semibold text-black">{proposalDomain.title}</div>
             <div class="text-muted-foreground text-xs tabular-nums">
-              Allocation: <span class="text-black">₳ {formatAda(proposalDomain.spendingCapAda ?? 0)}</span>
+              Allocation: <span class="text-black"
+                >₳ {formatAda(proposalDomain.spendingCapAda ?? 0)}</span
+              >
               {#if domainRequestedPercent != null}
                 &nbsp;&nbsp;% requested: <span class="text-black">{domainRequestedPercent}%</span>
               {/if}

@@ -53,7 +53,14 @@
     untrack(() => {
       const s = byDomain[domainId];
       already = !!s?.requested;
-      byDomain[domainId] = { proposals: [], total: 0, page: 0, loaded: false, loadingMore: false, requested: true };
+      byDomain[domainId] = {
+        proposals: [],
+        total: 0,
+        page: 0,
+        loaded: false,
+        loadingMore: false,
+        requested: true,
+      };
     });
     if (already) return;
     const result = await fetchDomain(domainId, 1);
@@ -75,7 +82,14 @@
     untrack(() => {
       for (const domain of domainList) {
         if (domain?._id) {
-          byDomain[domain._id] = { proposals: [], total: 0, page: 0, loaded: false, loadingMore: false, requested: false };
+          byDomain[domain._id] = {
+            proposals: [],
+            total: 0,
+            page: 0,
+            loaded: false,
+            loadingMore: false,
+            requested: false,
+          };
         }
       }
     });
@@ -178,37 +192,37 @@
         {:else if state.proposals.length === 0}
           <p class="text-muted-foreground text-sm">No proposals in this domain yet.</p>
         {:else}
-        <Carousel.Root
-          opts={{ align: "start" }}
-          setApi={(emblaApi) => registerApi(domain._id, emblaApi)}
-          class="w-full"
-        >
-          <Carousel.Content class="-ml-4 items-stretch">
-            {#each state.proposals as proposal (proposal._id || proposal.id)}
-              <Carousel.Item class="pl-4 basis-full sm:basis-1/2 lg:basis-1/3">
-                <DomainProposalCard {proposal} {vote} class="h-full" />
-              </Carousel.Item>
-            {/each}
-          </Carousel.Content>
-          <button
-            type="button"
-            aria-label="Previous slide"
-            aria-disabled={!navState[domain?._id]?.canPrev}
-            onclick={() => carouselApis[domain?._id]?.scrollPrev()}
-            class="absolute -start-4 inset-y-0 my-auto inline-flex size-8 cursor-pointer items-center justify-center rounded-full border border-(--mbo-electric-blue) bg-background text-(--mbo-electric-blue) outline-none hover:bg-(--mbo-electric-blue) hover:text-white active:bg-(--mbo-electric-blue) active:text-white aria-disabled:hidden"
+          <Carousel.Root
+            opts={{ align: "start" }}
+            setApi={(emblaApi) => registerApi(domain._id, emblaApi)}
+            class="w-full"
           >
-            <ArrowLeftIcon class="size-4" />
-          </button>
-          <button
-            type="button"
-            aria-label="Next slide"
-            aria-disabled={!navState[domain?._id]?.canNext}
-            onclick={() => carouselApis[domain?._id]?.scrollNext()}
-            class="absolute -end-4 inset-y-0 my-auto inline-flex size-8 cursor-pointer items-center justify-center rounded-full border border-(--mbo-electric-blue) bg-background text-(--mbo-electric-blue) outline-none hover:bg-(--mbo-electric-blue) hover:text-white active:bg-(--mbo-electric-blue) active:text-white aria-disabled:hidden"
-          >
-            <ArrowRightIcon class="size-4" />
-          </button>
-        </Carousel.Root>
+            <Carousel.Content class="-ml-4 items-stretch">
+              {#each state.proposals as proposal (proposal._id || proposal.id)}
+                <Carousel.Item class="basis-full pl-4 sm:basis-1/2 lg:basis-1/3">
+                  <DomainProposalCard {proposal} {vote} class="h-full" />
+                </Carousel.Item>
+              {/each}
+            </Carousel.Content>
+            <button
+              type="button"
+              aria-label="Previous slide"
+              aria-disabled={!navState[domain?._id]?.canPrev}
+              onclick={() => carouselApis[domain?._id]?.scrollPrev()}
+              class="bg-background absolute inset-y-0 -start-4 my-auto inline-flex size-8 cursor-pointer items-center justify-center rounded-full border border-(--mbo-electric-blue) text-(--mbo-electric-blue) outline-none hover:bg-(--mbo-electric-blue) hover:text-white active:bg-(--mbo-electric-blue) active:text-white aria-disabled:hidden"
+            >
+              <ArrowLeftIcon class="size-4" />
+            </button>
+            <button
+              type="button"
+              aria-label="Next slide"
+              aria-disabled={!navState[domain?._id]?.canNext}
+              onclick={() => carouselApis[domain?._id]?.scrollNext()}
+              class="bg-background absolute inset-y-0 -end-4 my-auto inline-flex size-8 cursor-pointer items-center justify-center rounded-full border border-(--mbo-electric-blue) text-(--mbo-electric-blue) outline-none hover:bg-(--mbo-electric-blue) hover:text-white active:bg-(--mbo-electric-blue) active:text-white aria-disabled:hidden"
+            >
+              <ArrowRightIcon class="size-4" />
+            </button>
+          </Carousel.Root>
         {/if}
       </div>
     </section>

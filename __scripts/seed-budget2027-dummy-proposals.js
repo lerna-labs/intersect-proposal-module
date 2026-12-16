@@ -131,7 +131,8 @@ async function main() {
   const vote = await Vote.findOne({ slug: SLUG }).lean();
   if (!vote) throw new Error(`Vote "${SLUG}" not found — run setup-budget2027.js first.`);
   const domains = vote.metaData?.strategyFramework?.domains ?? [];
-  if (!domains.length) throw new Error(`Vote "${SLUG}" has no domains — run setup-budget2027.js first.`);
+  if (!domains.length)
+    throw new Error(`Vote "${SLUG}" has no domains — run setup-budget2027.js first.`);
 
   const deleted = await Proposal.deleteMany({
     voteId: vote._id,
@@ -152,14 +153,21 @@ async function main() {
         status: "live",
         submittedAt: new Date(now - (inserted + 1) * 60_000),
         version: 1,
-        versions: [{ _id: new mongoose.Types.ObjectId(), createdAt: new Date(now - (inserted + 1) * 60_000) }],
+        versions: [
+          {
+            _id: new mongoose.Types.ObjectId(),
+            createdAt: new Date(now - (inserted + 1) * 60_000),
+          },
+        ],
       };
       await Proposal.create(doc);
       inserted++;
     }
     console.log(`  ${domain.title}: ${countPerDomain} dummy proposal(s)`);
   }
-  console.log(`Inserted ${inserted} dummy proposals across ${domains.length} domains on "${SLUG}".`);
+  console.log(
+    `Inserted ${inserted} dummy proposals across ${domains.length} domains on "${SLUG}".`,
+  );
 }
 
 main()

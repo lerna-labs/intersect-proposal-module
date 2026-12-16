@@ -3,7 +3,8 @@
   import { Button } from "#lib/components/ui/button/index.js";
   import PageMetadata from "#lib/components/PageMetadata.svelte";
 
-  const BUDGET_2025_URL = "https://intersect.ekklesia.vote/ballots/680d1b63565577986442d123/proposals";
+  const BUDGET_2025_URL =
+    "https://intersect.ekklesia.vote/ballots/680d1b63565577986442d123/proposals";
 
   let { data } = $props();
   let votes = $derived(data.votes ?? []);
@@ -46,9 +47,8 @@
       <Card.Root class="h-full min-w-0">
         <Card.Header class="flex-1">
           <Card.Title class="pb-4">Budget Process {card.year}</Card.Title>
-          <Card.Description class="text-black text-xs">
-            This section is dedicated to the {card.year} Cardano Budget Process facilitated by
-            Intersect.
+          <Card.Description class="text-xs text-black">
+            This section is dedicated to the {card.year} Cardano Budget Process facilitated by Intersect.
           </Card.Description>
         </Card.Header>
         <Card.Footer class="mt-auto">

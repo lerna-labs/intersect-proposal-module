@@ -27,8 +27,8 @@
       >
         domains
       </a>
-      and their objectives, which one does your proposal support or relate to the most. Before
-      selecting read the whole strategy framework and review the domain details. Select one or more
+      and their objectives, which one does your proposal support or relate to the most. Before selecting
+      read the whole strategy framework and review the domain details. Select one or more
     </p>
   </div>
   <Field.Field class="gap-2">

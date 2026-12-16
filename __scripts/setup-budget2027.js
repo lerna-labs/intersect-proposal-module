@@ -83,7 +83,10 @@ function buildDomainsFromJson() {
   try {
     data = JSON.parse(readFileSync(DOMAINS_JSON_PATH, "utf8"));
   } catch (e) {
-    throw new Error(`Could not read/parse budget2027-domains.json at ${DOMAINS_JSON_PATH}: ${e.message}`);
+    throw new Error(
+      `Could not read/parse budget2027-domains.json at ${DOMAINS_JSON_PATH}: ${e.message}`,
+      { cause: e },
+    );
   }
   if (!Array.isArray(data) || data.length === 0) {
     throw new Error("budget2027-domains.json must be a non-empty JSON array.");

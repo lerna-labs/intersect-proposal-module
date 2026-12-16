@@ -204,7 +204,9 @@ async function main() {
       console.log("Building pillars from budget2026-categories.csv...");
       pillars = buildPillarsFromCsv();
       if (pillars.length === 0) {
-        throw new Error("No pillars from budget2026-categories.csv. Check budget2026-categories.csv.");
+        throw new Error(
+          "No pillars from budget2026-categories.csv. Check budget2026-categories.csv.",
+        );
       }
       console.log(`Built ${pillars.length} pillars.`);
     }
