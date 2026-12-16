@@ -6,6 +6,7 @@ const API_URL = import.meta.env.VITE_API_URL;
 
 // proposal-module specific function
 import { clearPreviewStorage } from "#lib/previewProposalStorage.js";
+import { clearSignInWallet } from "#lib/WalletSigner/signInWallet.js";
 
 // Create a writable store to manage the session
 export const loggedIn = writable(false);
@@ -53,6 +54,7 @@ function clearClientSessionState({ openLogin = false, notify = false } = {}) {
     // proposal-module specific cleanup
     clearPreviewStorage();
   }
+  clearSignInWallet();
 
   // Clear session stores
   sessionExpiresAt.set(null);
@@ -112,14 +114,20 @@ export const api = {
         const text = await response.text();
         let message = "An error occurred";
         let errors = undefined;
+        let code = undefined;
         try {
           const data = text ? JSON.parse(text) : {};
           message = data.message ?? message;
           if (data.errors != null) errors = data.errors;
+          if (typeof data.code === "string") code = data.code;
         } catch {
           if (text) message = text;
         }
-        throw error(response.status, message, errors != null ? { errors } : undefined);
+        const properties = {
+          ...(errors != null && { errors }),
+          ...(code !== undefined && { code }),
+        };
+        throw error(response.status, message, properties);
       }
 
       return response;

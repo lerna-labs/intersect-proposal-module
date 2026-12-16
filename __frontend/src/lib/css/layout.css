@@ -2,6 +2,9 @@
 
 @import "tw-animate-css";
 
+/* Tailwind generates the classes the shared deposit components use */
+@source "../../../node_modules/@lerna-labs/ekklesia-ui/dist";
+
 @custom-variant dark (&:is(.dark *));
 
 /* No scroll-behavior: smooth on html so list ↔ proposal navigation does not animate. */
