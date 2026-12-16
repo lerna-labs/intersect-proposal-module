@@ -7,7 +7,7 @@
  * Re-runnable: existing dummy proposals (proposerId DUMMY_PROPOSER_ID, plus the
  * legacy "dev-dummy-proposer") on this vote are deleted first.
  *
- * Usage (repo root): node __scripts/seed-budget2027-dummy-proposals.js [countPerDomain]
+ * Usage (repo root): node __scripts/seed-budget2027-dummy-proposals.js [countPerDomain] (default 8)
  */
 
 import { fileURLToPath } from "url";
@@ -33,7 +33,8 @@ const DUMMY_PROPOSER_ID = "stake1ux3g2c9dx2nhhehyrezyxpkstartcqmu9hk63qgfkccw5rq
 const LEGACY_DUMMY_PROPOSER_ID = "dev-dummy-proposer";
 const COST_CATEGORIES = costCategories.map((c) => c.name);
 
-const countPerDomain = Number.parseInt(process.argv[2] ?? "3", 10) || 3;
+// Default 8 per domain so the carousel (6 per page) actually scrolls/lazy-loads; override via CLI arg.
+const countPerDomain = Number.parseInt(process.argv[2] ?? "8", 10) || 8;
 
 const FIRST_NAMES = ["Ada", "Charles", "Grace", "Satoshi", "Emmy", "Alan", "Marie", "Linus"];
 const LAST_NAMES = ["Dev", "Builder", "Researcher", "Contributor", "Engineer", "Analyst"];
