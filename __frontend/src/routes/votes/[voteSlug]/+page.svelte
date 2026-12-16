@@ -114,9 +114,10 @@
   let proposals = $derived(data.proposals.data);
   let proposalPagination = $derived(data.proposals.pagination);
   const domains = $derived(data.domains ?? []);
-  const categoryParam = $derived(page.url.searchParams.get("category") ?? "");
-  /** budget2027 shows the domain-grouped carousel list unless a category filter is set. */
-  const showGroupedDomainList = $derived(vote?.form === "budget2027" && !categoryParam);
+  /** budget2027 shows the domain-grouped carousel list only on the bare URL; any list param (search, proposer, category, status, sort, ...) switches to the flat list. */
+  const showGroupedDomainList = $derived(
+    vote?.form === "budget2027" && !hasListParams(page.url.searchParams),
+  );
   const DEFAULT_SORT = "submittedAt";
   const sortFromData = $derived(data.listState?.sort ?? DEFAULT_SORT);
   const ascendingFromData = $derived((data.listState?.direction ?? "desc") !== "desc");
@@ -339,10 +340,10 @@
             type="button"
             variant="outline"
             size="sm"
-            class="h-7 gap-1 border-(--mbo-orange) bg-(--mbo-orange) pr-2 pl-0 text-xs text-white hover:border-(--mbo-dark-orange) hover:bg-(--mbo-dark-orange) hover:text-white"
+            class="h-7 cursor-pointer gap-1 border-(--mbo-orange) bg-(--mbo-orange) pr-2 pl-1 text-xs text-white hover:border-(--mbo-dark-orange) hover:bg-(--mbo-dark-orange) hover:text-white"
             onclick={clearProposerFilter}
           >
-            <XIcon class="-ml-1 size-3.5 shrink-0" aria-hidden="true" />
+            <XIcon class="size-3.5 shrink-0" aria-hidden="true" />
             Show all
           </Button>
         {/if}

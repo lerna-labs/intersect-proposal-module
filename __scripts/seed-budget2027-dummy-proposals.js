@@ -4,8 +4,8 @@
  * page) can be tested locally. Not referenced by any docs; do not run against
  * production.
  *
- * Re-runnable: existing dummy proposals (proposerId "dev-dummy-proposer") on
- * this vote are deleted first.
+ * Re-runnable: existing dummy proposals (proposerId DUMMY_PROPOSER_ID, plus the
+ * legacy "dev-dummy-proposer") on this vote are deleted first.
  *
  * Usage (repo root): node __scripts/seed-budget2027-dummy-proposals.js [countPerDomain]
  */
@@ -27,7 +27,10 @@ import { Proposal } from "../schema/Proposal.js";
 import costCategories from "../__frontend/src/lib/forms/budget2027/costCategories.json" with { type: "json" };
 
 const SLUG = "cardano-budget-2027";
-const DUMMY_PROPOSER_ID = "dev-dummy-proposer";
+/** Valid bech32 stake address (the API rejects non-bech32 `proposer` params), so the
+ * "show all proposals by this proposer" link works for the dummy data. */
+const DUMMY_PROPOSER_ID = "stake1ux3g2c9dx2nhhehyrezyxpkstartcqmu9hk63qgfkccw5rqttygt7";
+const LEGACY_DUMMY_PROPOSER_ID = "dev-dummy-proposer";
 const COST_CATEGORIES = costCategories.map((c) => c.name);
 
 const countPerDomain = Number.parseInt(process.argv[2] ?? "3", 10) || 3;
@@ -129,7 +132,10 @@ async function main() {
   const domains = vote.metaData?.strategyFramework?.domains ?? [];
   if (!domains.length) throw new Error(`Vote "${SLUG}" has no domains — run setup-budget2027.js first.`);
 
-  const deleted = await Proposal.deleteMany({ voteId: vote._id, proposerId: DUMMY_PROPOSER_ID });
+  const deleted = await Proposal.deleteMany({
+    voteId: vote._id,
+    proposerId: { $in: [DUMMY_PROPOSER_ID, LEGACY_DUMMY_PROPOSER_ID] },
+  });
   console.log(`Deleted ${deleted.deletedCount} existing dummy proposal(s).`);
 
   const now = Date.now();
