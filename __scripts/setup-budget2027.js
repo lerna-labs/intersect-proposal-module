@@ -57,7 +57,7 @@ const FILTER_OPTIONS = [
   },
   {
     param: "category",
-    label: "Category",
+    label: "Domains",
     field: "metaData.strategyFramework.domains",
     allowedValues: [],
     multiple: true,
