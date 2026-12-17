@@ -44,9 +44,12 @@
   const preferredWallet = getSignInWallet();
 
   function onStateChange(snapshot) {
-    if (snapshot?.walletPath && snapshot.walletPath.available === false) {
-      walletPathUnavailable = true;
-    }
+    const walletPath = snapshot?.walletPath;
+    if (!walletPath) return;
+    // available === false with reason === null is only the loading/loadFailed phase, not a
+    // refusal — only a concrete reason means the wallet path is off.
+    if (walletPath.available) walletPathUnavailable = false;
+    else if (walletPath.reason) walletPathUnavailable = true;
   }
 
   function onSettled(result) {
@@ -89,18 +92,20 @@
 {/if}
 
 {#if useWalletPath}
-  <DepositField
-    {request}
-    {urlFor}
-    {networkId}
-    {stakeAddress}
-    {preferredWallet}
-    proposalId={proposal?._id}
-    bind:value={formData.metaData.treasuryDonationTxHash}
-    disabled={readOnly}
-    {onStateChange}
-    {onSettled}
-  />
+  <div class="deposit-card-wrap mb-4">
+    <DepositField
+      {request}
+      {urlFor}
+      {networkId}
+      {stakeAddress}
+      {preferredWallet}
+      proposalId={proposal?._id}
+      bind:value={formData.metaData.treasuryDonationTxHash}
+      disabled={readOnly}
+      {onStateChange}
+      {onSettled}
+    />
+  </div>
 {:else}
   <Input
     id="treasuryDonationTxHash"
@@ -126,3 +131,11 @@
   validationErrors={treasuryDonationErrors}
   class="mb-8"
 />
+
+<style>
+  /* The DepositField card comes from @lerna-labs/ekklesia-ui; tighten the gap between the
+     Pay button row (the card's last child) and the card's bottom edge. */
+  .deposit-card-wrap :global(.text-foreground.space-y-3.rounded-lg.p-4) {
+    padding-bottom: 0.5rem;
+  }
+</style>
