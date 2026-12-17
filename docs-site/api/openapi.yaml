@@ -3405,7 +3405,12 @@ components:
             `metaData.strategyFramework.domains` on cardano-budget-2027 (arrays
             of ObjectIds referencing the cycle's `metaData` lists; on
             cardano-budget-2027 the array holds exactly one domain — proposals
-            select a single domain). Fields
+            select a single domain). On cardano-budget-2027,
+            `metaData.paymentCurrency` (`ADA` | `USDM` | `USDCx`, required when
+            the administrator is Intersect) selects the payout currency and sets
+            the admin fee on top of the work-package sum: 3% for ADA, 4% for
+            stablecoins (3% admin + 1% conversion), so `metaData.totalBudget`
+            is the fee-inclusive total. Fields
             the cycle marks as non-public are stripped for callers other than
             the proposer and the cycle's admins.
         withdrawalDetails:

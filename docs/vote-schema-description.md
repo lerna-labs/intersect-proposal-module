@@ -59,7 +59,7 @@ Implementation: [../schema/Vote.js](../schema/Vote.js).
 | Sort options | `sortOptions` | No | Array | Optional; defaults to title / commentCount / submittedAt / updatedAt. |
 | Filter options | `filterOptions` | No | Array | Optional SearchFilter config; defaults include status filter. |
 | Search options | `searchOptions` | No | Array | Optional free-text search fields; defaults include title, summary, proposerId, `_id`. |
-| Meta data | `metaData` | No | Mixed | Vote-specific payload, e.g. `strategyFramework.pillars` (cardano-budget-2026, multi-select) or `strategyFramework.domains` (cardano-budget-2027, single-select: array of exactly one domain id). |
+| Meta data | `metaData` | No | Mixed | Vote-specific payload, e.g. `strategyFramework.pillars` (cardano-budget-2026, multi-select) or `strategyFramework.domains` (cardano-budget-2027, single-select: array of exactly one domain id). Proposals on cardano-budget-2027 also carry `metaData.paymentCurrency` (`ADA`/`USDM`/`USDCx`; admin fee 3% for ADA, 4% for stablecoins, added on top of the work-package sum into `totalBudget`). |
 | (timestamps)      | `createdAt`, `updatedAt` | —        | Date            | Set by Mongoose `timestamps: true`.                                                                                                                                             |
 
 ---
