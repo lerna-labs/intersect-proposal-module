@@ -37,6 +37,13 @@ const DEPOSIT_OPTIONS = {
   treasuryDonation: 1_000_000_000,
   depositAddress: "",
   depositAmount: 0,
+  walletPathEnabled: true,
+  acknowledgement: {
+    version: "2027.1",
+    text: "Submitting a proposal to the Cardano Budget Process 2027 requires a non-refundable treasury donation of ₳ {treasuryDonation}. The donation is verified on-chain when the proposal goes live: the transaction must carry this vote's deposit code as the last line of its metadata message and have at least 10 confirmations, and the same transaction hash cannot be used for another proposal.",
+    checkboxLabel:
+      "I have made the ₳ {treasuryDonation} treasury donation with the deposit code in the transaction metadata, and I understand it is non-refundable.",
+  },
 };
 
 const SORT_OPTIONS = [
