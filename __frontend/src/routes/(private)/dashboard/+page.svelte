@@ -137,7 +137,7 @@
           sectionVote.form === "ccVote2026" ? "New Application" : "New Proposal"}
         {@const votingHref = buildVoteVotingUrl(sectionVote)}
         {@const showViewVoting = canShowVotingUi(sectionVote, policyNow) && votingHref}
-        <Card.Root>
+        <Card.Root id={sectionVote.slug} class="scroll-mt-6">
           <Card.Header class="flex flex-row flex-wrap items-center justify-between gap-3">
             <Card.Title>
               {sectionVote.title ?? sectionVote.name ?? sectionVote._id}
