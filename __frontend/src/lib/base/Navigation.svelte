@@ -1,4 +1,5 @@
 <script>
+  import { afterNavigate } from "$app/navigation";
   import { loggedIn, logout } from "#stores/sessionManager.js";
   import Button from "#lib/components/ui/button/button.svelte";
   import WalletSigner from "#lib/WalletSigner/WalletSigner.svelte";
@@ -53,6 +54,10 @@
     if (!showAside || menuExiting) return;
     startClose();
   }
+
+  // Close the panel on ANY client-side navigation (links elsewhere on the page, goto(),
+  // browser back/forward, post-action redirects) — startClose() is a no-op when already closed.
+  afterNavigate(() => startClose());
 </script>
 
 <svelte:window onkeydown={onNavKeydown} />
