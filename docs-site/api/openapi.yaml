@@ -3403,7 +3403,9 @@ components:
             the budget cycles the selected strategy entries live under
             `metaData.strategyFramework.pillars` on cardano-budget-2026 and
             `metaData.strategyFramework.domains` on cardano-budget-2027 (arrays
-            of ObjectIds referencing the cycle's `metaData` lists). Fields
+            of ObjectIds referencing the cycle's `metaData` lists; on
+            cardano-budget-2027 the array holds exactly one domain — proposals
+            select a single domain). Fields
             the cycle marks as non-public are stripped for callers other than
             the proposer and the cycle's admins.
         withdrawalDetails:

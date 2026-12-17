@@ -28,7 +28,7 @@
         domains
       </a>
       and their objectives, which one does your proposal support or relate to the most. Before selecting
-      read the whole strategy framework and review the domain details. Select one or more
+      read the whole strategy framework and review the domain details. Select one
     </p>
   </div>
   <Field.Field class="gap-2">
@@ -38,7 +38,7 @@
         <span class="text-(--mbo-electric-blue)">*</span>
       </Field.Label>
       <ToolTip
-        content="Select the domains that align most with your proposal. Look at the focus areas provided as example for each domain."
+        content="Select the one domain that aligns most with your proposal. Look at the focus areas provided as example for each domain."
         fieldLabel="Domains"
       />
       <span class="min-w-0 flex-1" aria-hidden="true"></span>
@@ -55,12 +55,10 @@
           domain={domainOption}
           selected={selectedDomainIds.includes(domainOption._id)}
           onselect={() => {
-            const arr = formData.metaData.strategyFramework.domains;
-            if (arr.includes(domainOption._id)) {
-              arr.splice(arr.indexOf(domainOption._id), 1);
-            } else {
-              arr.push(domainOption._id);
-            }
+            const sf = formData.metaData.strategyFramework;
+            // Single-select: selecting a card replaces the selection; clicking the
+            // selected card clears it (drafts may stay empty, live requires one).
+            sf.domains = sf.domains?.includes(domainOption._id) ? [] : [domainOption._id];
           }}
         />
       {/each}

@@ -34,8 +34,8 @@
       <CollapsibleCard
         expanded={expandedDomains}
         onToggle={() => (expandedDomains = !expandedDomains)}
-        expandLabel="Expand selected domains"
-        collapseLabel="Collapse selected domains"
+        expandLabel="Expand selected domain"
+        collapseLabel="Collapse selected domain"
         titleHeadingLevel={3}
       >
         {#snippet title()}
@@ -51,7 +51,7 @@
             domains
           </a>
           and their objectives, which one does your proposal support or relate to the most. Before selecting
-          read the whole strategy framework and review the domain details. Select one or more
+          read the whole strategy framework and review the domain details. Select one
         {/snippet}
         <div class="space-y-2 rounded-md">
           {#each selectedDomains as domain (domain?._id)}
