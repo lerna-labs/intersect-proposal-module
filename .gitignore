@@ -8,5 +8,7 @@ public/
 !.env.example
 google_keys.json
 
-.cursor/plans
+.cursor/
 build-info.json
+
+.vscode/

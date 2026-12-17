@@ -13,12 +13,14 @@ export async function load({ params, fetch, url }) {
   }
 
   const pillars = voteData.metaData?.strategyFramework?.pillars ?? [];
+  const domains = voteData.metaData?.strategyFramework?.domains ?? [];
 
   // Preview mode: proposal comes from localStorage on the client; do not fetch proposal
   if (url.searchParams.has("preview")) {
     return {
       vote: voteData,
       pillars,
+      domains,
       commentCount: 0,
       preview: true,
       policyNowMs,
@@ -45,6 +47,7 @@ export async function load({ params, fetch, url }) {
     vote: voteData,
     proposal: proposalData,
     pillars,
+    domains,
     commentCount: commentCount,
     policyNowMs,
   };

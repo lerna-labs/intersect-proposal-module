@@ -1,7 +1,10 @@
 <script>
   import { Button } from "#lib/components/ui/button/index.js";
+  import PageMetadata from "#lib/components/PageMetadata.svelte";
   import { ArrowLeft } from "lucide-svelte";
 </script>
+
+<PageMetadata title="Login - Intersect Hydra Voting" />
 
 <section class="container mx-auto max-w-4xl px-4 py-8">
   <div>
