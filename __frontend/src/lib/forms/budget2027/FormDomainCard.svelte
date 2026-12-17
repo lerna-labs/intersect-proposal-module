@@ -60,7 +60,7 @@
     {/if}
     <div class="w-full min-w-0">
       <span
-        class="mt-2 block truncate text-lg font-medium {selected
+        class="{firstPart ? 'mt-2' : 'mt-0'} block truncate text-lg font-medium {selected
           ? 'text-white'
           : 'text-foreground'}"
       >
