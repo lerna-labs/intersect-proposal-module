@@ -31,6 +31,9 @@ const SLUG = "cardano-budget-2027";
  * "show all proposals by this proposer" link works for the dummy data. */
 const DUMMY_PROPOSER_ID = "stake1ux3g2c9dx2nhhehyrezyxpkstartcqmu9hk63qgfkccw5rqttygt7";
 const LEGACY_DUMMY_PROPOSER_ID = "dev-dummy-proposer";
+/** Local preprod stake key used to smoke-test the wallet donation flow: gets one draft
+ * proposal with all data filled in except the treasury-donation hash/confirmation. */
+const DRAFT_PROPOSER_ID = "stake_test1uz22g9jd408t8zq8g3dw8p60qla49qjgvhh7z74kjpvuyrctlwf4m";
 const COST_CATEGORIES = costCategories.map((c) => c.name);
 
 // Default 8 per domain so the carousel (6 per page) actually scrolls/lazy-loads; override via CLI arg.
@@ -84,10 +87,11 @@ function dummyMetaData(domain, index) {
         {
           name: wpName,
           summary: `Dummy work package summary for ${domain.title}.`,
-          initiativeType: "Product",
-          proposalType: "Development",
-          coreObjectives: "Dummy objective 1\nDummy objective 2",
+          initiativeType: "New Initiative",
+          proposalType: "Technical (software/IT)",
+          coreObjectives: ["Dummy objective 1", "Dummy objective 2"],
           expectedValue: "Dummy expected value description.",
+          metric: "Dummy success metric for local UI testing.",
           budgetBreakdown: [
             {
               costCategory: pick(COST_CATEGORIES, index),
@@ -123,7 +127,32 @@ function dummyMetaData(domain, index) {
       email: "dev-dummy@example.com",
       links: [],
     },
-    contractingParty: { legalEntityType: index % 2 === 0 ? "Company" : "Individual" },
+    contractingParty:
+      index % 2 === 0
+        ? {
+            legalEntityType: "company",
+            legalEntityName: "Dummy Dev Co.",
+            legalEntityRegistrationNumber: "DEV-12345",
+            legalEntityCountry: "DE",
+            legalEntityAddressLine1: "1 Dummy Street",
+          }
+        : {
+            legalEntityType: "individual",
+            govtIssuedIdNumber: "DEV-ID-12345",
+            countryOfResidence: "DE",
+            residentialAddressLine1: "1 Dummy Street",
+          },
+    primaryContact: {
+      name: `${pick(FIRST_NAMES, index)} ${pick(LAST_NAMES, index)}`,
+      email: "dev-dummy@example.com",
+    },
+    signatoryContact: {
+      title: "CEO",
+      name: `${pick(FIRST_NAMES, index)} ${pick(LAST_NAMES, index)}`,
+      email: "dev-dummy@example.com",
+      authorization: true,
+    },
+    kycInfo: { submitted: "Yes", email: "" },
     administrator: "Intersect",
     paymentCurrency,
     intersectAdministratorFeeConsent: true,
@@ -131,7 +160,14 @@ function dummyMetaData(domain, index) {
     treasuryRepayment: "No",
     treasuryRepaymentCircumstances: "",
     priorFunding: "No",
-    independentAudits: "",
+    independentAudits: "None",
+    legalDeclarations: {
+      authorizationEntity: true,
+      authorizationAttestation: true,
+      submitterName: `${pick(FIRST_NAMES, index)} ${pick(LAST_NAMES, index)}`,
+      submitterRole: "Proposer",
+      submitterEmail: "dev-dummy@example.com",
+    },
     totalBudget,
   };
 }
@@ -148,7 +184,7 @@ async function main() {
 
   const deleted = await Proposal.deleteMany({
     voteId: vote._id,
-    proposerId: { $in: [DUMMY_PROPOSER_ID, LEGACY_DUMMY_PROPOSER_ID] },
+    proposerId: { $in: [DUMMY_PROPOSER_ID, LEGACY_DUMMY_PROPOSER_ID, DRAFT_PROPOSER_ID] },
   });
   console.log(`Deleted ${deleted.deletedCount} existing dummy proposal(s).`);
 
@@ -180,6 +216,24 @@ async function main() {
   console.log(
     `Inserted ${inserted} dummy proposals across ${domains.length} domains on "${SLUG}".`,
   );
+
+  // One draft for the local preprod stake key: everything needed to go live is filled in,
+  // except the treasury-donation tx hash/confirmation (filled via the wallet flow in the form).
+  const draftDomain = domains[0];
+  const draftMetaData = dummyMetaData(draftDomain, 0);
+  delete draftMetaData.treasuryDonationTxHash;
+  delete draftMetaData.treasuryDonationConfirmed;
+  const draft = await Proposal.create({
+    proposerId: DRAFT_PROPOSER_ID,
+    voteId: vote._id,
+    title: `[DEV] Draft ready to submit — donation pending (${draftDomain.title})`,
+    summary: `Draft with all sections filled for the ${draftDomain.title} domain; only the treasury donation is missing.`,
+    metaData: draftMetaData,
+    status: "draft",
+    version: 1,
+    versions: [{ _id: new mongoose.Types.ObjectId(), createdAt: new Date(now) }],
+  });
+  console.log(`Inserted 1 draft proposal for ${DRAFT_PROPOSER_ID}: ${draft._id}`);
 }
 
 main()
