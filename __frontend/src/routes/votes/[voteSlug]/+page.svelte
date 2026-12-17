@@ -1,5 +1,5 @@
 <script>
-  import { afterNavigate, beforeNavigate, goto } from "$app/navigation";
+  import { afterNavigate, beforeNavigate, goto, snapshot } from "$app/navigation";
   import { page } from "$app/state";
   import * as Card from "#lib/components/ui/card/index.js";
   import * as Pagination from "#lib/components/ui/pagination/index.js";
@@ -249,14 +249,14 @@
   }
 
   /** Capture scroll position so it can be restored when navigating back (e.g. from proposal page). */
-  export const snapshot = {
+  snapshot({
     capture: () => (typeof window !== "undefined" ? { y: window.scrollY } : { y: 0 }),
     restore: (value) => {
       if (typeof window !== "undefined" && value?.y != null) {
         requestAnimationFrame(() => window.scrollTo({ top: value.y, behavior: "instant" }));
       }
     },
-  };
+  });
 </script>
 
 <PageMetadata title="{vote?.name || vote?.title || 'Vote'} - Intersect Hydra Voting" />
