@@ -1,0 +1,51 @@
+[
+  {
+    "title": "Adoption & Ecosystem Growth",
+    "description": "Funds initiatives that drive sustainable network adoption, economic activity and ecosystem growth, while strengthening the capabilities and conditions that enable them.",
+    "spendingCapAda": 252000000,
+    "approxUsd": 37800000,
+    "percentageOfNcl": 48
+  },
+  {
+    "title": "Core Development & Maintenance",
+    "description": "Funds the engineering work that maintains and evolves the Cardano protocol and network, improving its resilience, security, performance and interoperability.",
+    "spendingCapAda": 150000000,
+    "approxUsd": 22500000,
+    "percentageOfNcl": 29
+  },
+  {
+    "title": "Marketing, Analysts & Events",
+    "description": "Funds initiatives that strengthen Cardano's awareness, credibility and market engagement, while improving the visibility, transparency and understanding of ecosystem performance.",
+    "spendingCapAda": 38000000,
+    "approxUsd": 5700000,
+    "percentageOfNcl": 7
+  },
+  {
+    "title": "Open Contributions",
+    "description": "This domain provides a category for proposals which do not fall within the scope of any other domain.",
+    "spendingCapAda": 35000000,
+    "approxUsd": 5250000,
+    "percentageOfNcl": 7
+  },
+  {
+    "title": "Governance Coordination",
+    "description": "Funds initiatives that maintain and strengthen Cardano's governance system, enabling accessible and meaningful participation, resilient decision-making, transparent and accountable treasury governance, and operational continuity.",
+    "spendingCapAda": 24000000,
+    "approxUsd": 3600000,
+    "percentageOfNcl": 5
+  },
+  {
+    "title": "Applied Research",
+    "description": "Funds research that advances Cardano's technological capabilities, security and long-term economic sustainability, providing the foundations for future development and practical adoption.",
+    "spendingCapAda": 15000000,
+    "approxUsd": 2250000,
+    "percentageOfNcl": 3
+  },
+  {
+    "title": "Developer Support",
+    "description": "Funds reliable and sustainable open-source tools, infrastructure and resources that reduce the time, cost and complexity of building, deploying and maintaining applications on Cardano.",
+    "spendingCapAda": 6000000,
+    "approxUsd": 900000,
+    "percentageOfNcl": 1
+  }
+]

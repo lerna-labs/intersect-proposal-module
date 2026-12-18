@@ -1,16 +1,19 @@
 <script>
   import * as Card from "#lib/components/ui/card/index.js";
   import { Button } from "#lib/components/ui/button/index.js";
+  import PageMetadata from "#lib/components/PageMetadata.svelte";
   import { ExternalLinkIcon } from "lucide-svelte";
 
   /** Matches [Navigation.svelte](#lib/base/Navigation.svelte) “All Voting Events”. */
   const ALL_VOTING_EVENTS_HREF = "https://intersect.ekklesia.vote/ballots";
 
-  /** Header grows to push footer down; title/description size to content (do not shrink description below content). */
-  const cardHeaderStretchDescClass = "flex-1";
+  /** Header sizes to content so card text starts at the top; footer's mt-auto pins the button to the bottom. */
+  const cardHeaderClass = "shrink-0";
 
   const cardDescriptionClass = "text-black text-xs";
 </script>
+
+<PageMetadata title="Home - Intersect Hydra Voting" />
 
 <section class="container mx-auto max-w-4xl px-4 py-8">
   <div>
@@ -25,7 +28,7 @@
     class="mt-8 grid grid-cols-1 items-stretch gap-4 sm:grid-cols-2 sm:gap-6 lg:grid-cols-4 lg:gap-4"
   >
     <Card.Root class="h-full min-w-0">
-      <Card.Header class={cardHeaderStretchDescClass}>
+      <Card.Header class={cardHeaderClass}>
         <Card.Title class="pb-4">Budget Process</Card.Title>
         <Card.Description class={cardDescriptionClass}>
           This section is dedicated to the Cardano Budget Process facilitated by Intersect.
@@ -43,7 +46,7 @@
     </Card.Root>
 
     <Card.Root class="h-full min-w-0">
-      <Card.Header class={cardHeaderStretchDescClass}>
+      <Card.Header class={cardHeaderClass}>
         <Card.Title class="pb-4">CC Elections</Card.Title>
         <Card.Description class={cardDescriptionClass}>
           This section is dedicated to the Cardano Constitutional Committee elections facilitated by
@@ -62,7 +65,7 @@
     </Card.Root>
 
     <Card.Root class="h-full min-w-0">
-      <Card.Header class={cardHeaderStretchDescClass}>
+      <Card.Header class={cardHeaderClass}>
         <Card.Title class="pb-4">All Voting Events</Card.Title>
         <Card.Description class={cardDescriptionClass}>
           In this section you can see and filter all voting events.
@@ -82,7 +85,7 @@
     </Card.Root>
 
     <Card.Root class="h-full min-w-0">
-      <Card.Header class={cardHeaderStretchDescClass}>
+      <Card.Header class={cardHeaderClass}>
         <Card.Title class="pb-4">Docs & Guides</Card.Title>
         <Card.Description class={cardDescriptionClass}>
           For all the guides related to this tool please check our documentation.

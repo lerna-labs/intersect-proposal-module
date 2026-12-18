@@ -1,6 +1,6 @@
 /**
  * Create or update the Cardano Budget 2026 vote (slug: cardano-budget-2026) with
- * official 2026 UTC windows, deposit options, and pillar metadata from categories.csv.
+ * official 2026 UTC windows, deposit options, and pillar metadata from budget2026-categories.csv.
  *
  * Fill ADMINS with Bech32 stake addresses before running.
  *
@@ -23,7 +23,7 @@ import { connectToDatabase, disconnectFromDatabase } from "../helper/dbManager.j
 import { isDuplicateKeyError } from "../helper/mongoErrors.js";
 import { Vote } from "../schema/Vote.js";
 
-const CSV_PATH = path.join(__dirname, "categories.csv");
+const CSV_PATH = path.join(__dirname, "budget2026-categories.csv");
 
 const SLUG = "cardano-budget-2026";
 const TITLE = "Cardano Budget Process 2026";
@@ -107,13 +107,13 @@ function parseCsvLine(line) {
 }
 
 /**
- * Parse categories.csv and return pillars array { _id, title, description, sortOrder } (deduplicated by pillar title).
+ * Parse budget2026-categories.csv and return pillars array { _id, title, description, sortOrder } (deduplicated by pillar title).
  */
 function buildPillarsFromCsv() {
   const raw = readFileSync(CSV_PATH, "utf8");
   const lines = raw.split(/\r?\n/).filter((l) => l.trim());
   if (lines.length < 2) {
-    throw new Error("categories.csv must have a header row and at least one data row.");
+    throw new Error("budget2026-categories.csv must have a header row and at least one data row.");
   }
   const header = parseCsvLine(lines[0]);
   const dataRows = lines.slice(1);
@@ -201,10 +201,12 @@ async function main() {
       pillars = existing.metaData.strategyFramework.pillars;
       console.log(`Keeping ${pillars.length} existing pillar(s) on vote (re-run safe).`);
     } else {
-      console.log("Building pillars from categories.csv...");
+      console.log("Building pillars from budget2026-categories.csv...");
       pillars = buildPillarsFromCsv();
       if (pillars.length === 0) {
-        throw new Error("No pillars from categories.csv. Check categories.csv.");
+        throw new Error(
+          "No pillars from budget2026-categories.csv. Check budget2026-categories.csv.",
+        );
       }
       console.log(`Built ${pillars.length} pillars.`);
     }

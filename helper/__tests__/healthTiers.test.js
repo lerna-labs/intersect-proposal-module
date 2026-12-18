@@ -35,6 +35,8 @@ function withNetwork(run) {
 }
 
 const BODY_KEYS = [
+  "depositCosignerKeyHash",
+  "depositDemo",
   "maintenanceMessage",
   "network",
   "networkId",
@@ -67,9 +69,41 @@ test("database connected and routes loaded: both answer 200, readiness carries t
         network: "preprod",
         networkId: 0,
         ...DEFAULT_SETTINGS,
+        depositCosignerKeyHash: null,
+        depositDemo: null,
       });
     }),
   );
+});
+
+test("readiness serves the deposit demo setting only when it names a vote on a test network", async () => {
+  const voteId = "64b7f0c2a1d3e4f5a6b7c8d9";
+  const saved = process.env.DEPOSIT_DEMO_VOTE_ID;
+  const savedName = process.env.NETWORK_NAME;
+  const savedId = process.env.NETWORK_ID;
+  try {
+    process.env.DEPOSIT_DEMO_VOTE_ID = voteId;
+    await withNetwork(() =>
+      withServer(ready(true, true), async (base) => {
+        assert.deepEqual((await (await fetch(`${base}/health`)).json()).depositDemo, {
+          voteId,
+          networkId: 0,
+        });
+      }),
+    );
+    process.env.NETWORK_NAME = "mainnet";
+    process.env.NETWORK_ID = "1";
+    await withServer(ready(true, true), async (base) => {
+      assert.equal((await (await fetch(`${base}/health`)).json()).depositDemo, null);
+    });
+  } finally {
+    if (saved === undefined) delete process.env.DEPOSIT_DEMO_VOTE_ID;
+    else process.env.DEPOSIT_DEMO_VOTE_ID = saved;
+    if (savedName === undefined) delete process.env.NETWORK_NAME;
+    else process.env.NETWORK_NAME = savedName;
+    if (savedId === undefined) delete process.env.NETWORK_ID;
+    else process.env.NETWORK_ID = savedId;
+  }
 });
 
 test("database disconnected: liveness 200, readiness 503 with no database detail", async () => {
@@ -83,6 +117,8 @@ test("database disconnected: liveness 200, readiness 503 with no database detail
         network: "preprod",
         networkId: 0,
         ...DEFAULT_SETTINGS,
+        depositCosignerKeyHash: null,
+        depositDemo: null,
       });
     }),
   );

@@ -7,18 +7,21 @@
   import Markdown from "#lib/base/Markdown.svelte";
   import PageMetadata from "#lib/components/PageMetadata.svelte";
   import Budget2026ProposalPage from "#lib/votes/budget2026/ProposalPage.svelte";
+  import Budget2027ProposalPage from "#lib/votes/budget2027/ProposalPage.svelte";
   import CcVote2026ProposalPage from "#lib/votes/ccVote2026/ProposalPage.svelte";
   import DefaultProposalPage from "#lib/votes/default/ProposalPage.svelte";
   import { readPreviewPayload, clearPreviewStorage } from "#lib/previewProposalStorage.js";
 
   const PROPOSAL_PAGE_MAP = {
     budget2026: Budget2026ProposalPage,
+    budget2027: Budget2027ProposalPage,
   };
 
   let { data } = $props();
 
   const vote = $derived(data.vote);
   const pillars = $derived(data.pillars ?? []);
+  const domains = $derived(data.domains ?? []);
   const commentCount = $derived(data.commentCount ?? 0);
   const preview = $derived(data.preview ?? false);
 
@@ -131,6 +134,14 @@
       };
     }
 
+    if (vote?.form === "budget2027") {
+      const executiveSummary = String(proposal?.summary ?? "").trim();
+      return {
+        title: withPrefix("Budget Process 2027", proposalTitle),
+        description: executiveSummary,
+      };
+    }
+
     return {
       title: proposalTitle,
       description: String(proposal?.summary ?? "").trim(),
@@ -215,6 +226,8 @@
     <CcVote2026ProposalPage
       {proposal}
       {vote}
+      {pillars}
+      {domains}
       {backToVoteUrl}
       {voteUrl}
       {currentVersionHref}
@@ -229,6 +242,7 @@
       {proposal}
       {vote}
       {pillars}
+      {domains}
       {commentCount}
       {backToVoteUrl}
       {voteUrl}

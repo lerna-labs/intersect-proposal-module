@@ -100,12 +100,47 @@ export const deleteSessionLimiter = rateLimit({
 });
 
 /**
+ * Rate limiter that runs before isAuthenticated on authenticated write routes, bounding token verification.
+ * 300 requests per minute per IP, above the per-user write limits that run after it.
+ */
+export const preAuthLimiter = rateLimit({
+  windowMs: 60 * 1000, // 1 minute
+  max: 300,
+  skip: skipIfDisabled,
+  message: {
+    status: "error",
+    message: "Too many requests. Please try again later.",
+  },
+  standardHeaders: true,
+  legacyHeaders: false,
+});
+
+/**
  * Rate limiter for authenticated write endpoints (proposals and comments).
  * 10 requests per minute per authenticated user. Must run after isAuthenticated so req.userId is set.
  */
 export const authenticatedWriteLimiter = rateLimit({
   windowMs: 60 * 1000, // 1 minute
   max: 10,
+  skip: skipIfDisabled,
+  // Use express-rate-limit helper for IPv6-safe IP fallback keying.
+  keyGenerator: (req) => req.userId?.toString() ?? ipKeyGenerator(req.ip),
+  message: {
+    status: "error",
+    message: "Too many requests. Please try again later.",
+  },
+  standardHeaders: true,
+  legacyHeaders: false,
+});
+
+/**
+ * Rate limiter for the deposit read routes (the deposit state and the deposit intent list).
+ * 30 requests per minute per authenticated user, counted apart from authenticatedWriteLimiter.
+ * Must run after isAuthenticated so req.userId is set.
+ */
+export const depositReadLimiter = rateLimit({
+  windowMs: 60 * 1000, // 1 minute
+  max: 30,
   skip: skipIfDisabled,
   // Use express-rate-limit helper for IPv6-safe IP fallback keying.
   keyGenerator: (req) => req.userId?.toString() ?? ipKeyGenerator(req.ip),
