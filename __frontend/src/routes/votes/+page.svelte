@@ -4,6 +4,7 @@
   import * as Card from "#lib/components/ui/card/index.js";
   import { Button } from "#lib/components/ui/button/index.js";
   import * as Pagination from "#lib/components/ui/pagination/index.js";
+  import PageMetadata from "#lib/components/PageMetadata.svelte";
   import { formatUtcInstant } from "#lib/formatUtc.js";
 
   let { data } = $props();
@@ -21,6 +22,8 @@
     goto(`${pathname}?${searchParams.toString()}`);
   }
 </script>
+
+<PageMetadata title="Votes - Intersect Hydra Voting" />
 
 <div class="container mx-auto max-w-4xl px-4 py-8">
   <div class="mb-8">
