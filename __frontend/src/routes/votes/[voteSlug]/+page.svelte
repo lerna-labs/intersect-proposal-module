@@ -62,6 +62,23 @@
       .filter((entry) => entry != null),
   );
 
+  /** Forms whose `timeline.js` exports `phasesFromVote(vote)`: phases built from the vote's own windows. */
+  const timelineBuilderByVoteForm = Object.fromEntries(
+    Object.entries(voteTimelineModules)
+      .map(([path, mod]) => {
+        const form = voteFormFromTimelinePath(path);
+        const build =
+          mod &&
+          typeof mod === "object" &&
+          "phasesFromVote" in mod &&
+          typeof mod.phasesFromVote === "function"
+            ? /** @type {(vote: unknown) => unknown[] | null} */ (mod.phasesFromVote)
+            : undefined;
+        return form && build ? [form, build] : null;
+      })
+      .filter((entry) => entry != null),
+  );
+
   /** When `vote.form` is missing or has no `timeline.js`, derive phases from Vote date fields (API always sends these). */
   /** @param {Record<string, unknown> | null | undefined} v */
   function timelinePhasesFromVoteDates(v) {
@@ -107,6 +124,9 @@
     return ctaByForm["default"];
   });
   const listTimelinePhases = $derived.by(() => {
+    const build = vote?.form ? timelineBuilderByVoteForm[vote.form] : null;
+    const built = build ? build(vote) : null;
+    if (Array.isArray(built) && built.length > 0) return built;
     const fromForm = vote?.form ? timelinePhasesByVoteForm[vote.form] : null;
     if (Array.isArray(fromForm) && fromForm.length > 0) return fromForm;
     return timelinePhasesFromVoteDates(vote);
