@@ -93,7 +93,7 @@ npm run format:check
 ## Documentation
 
 Public API documentation is published from `docs-site/` to
-<https://proposals.docs.ekklesia.vote>. Update `docs-site/api/openapi.yaml` in
+<https://proposals-docs.ekklesia.vote>. Update `docs-site/api/openapi.yaml` in
 the same pull request as any change to `routes/`.
 
 The documents below are internal references for working on the module itself.
