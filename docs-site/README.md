@@ -1,7 +1,7 @@
 # Proposal Module documentation site
 
 Source for the published Proposal Module documentation at
-<https://proposals.docs.ekklesia.vote>. Built with Jekyll and deployed to GitHub
+<https://proposals-docs.ekklesia.vote>. Built with Jekyll and deployed to GitHub
 Pages by `.github/workflows/docs-pages.yml` on every push to `main` that touches
 this directory.
 
