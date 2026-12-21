@@ -1,6 +1,5 @@
 import { getSignInSettings } from "./signInSettings.js";
 import { currentCosignerKeyHash } from "../deposit/cosigner.js";
-import { depositDemoOf } from "../deposit/settings.js";
 
 let routesLoaded = false;
 
@@ -100,7 +99,6 @@ export function createReadinessHandler({ checkDatabase, routesLoaded: loaded }) 
       networkId: parseInt(process.env.NETWORK_ID),
       ...getSignInSettings(),
       depositCosignerKeyHash: currentCosignerKeyHash(),
-      depositDemo: depositDemoOf(),
     });
   };
 }

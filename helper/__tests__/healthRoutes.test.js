@@ -36,7 +36,6 @@ test("the real health router answers 503 with the network fields and sign-in set
         proposalSignerTypes: ["stake"],
         maintenanceMessage: null,
         depositCosignerKeyHash: null,
-        depositDemo: null,
       });
     }
     const live = await fetch(`${base}/health/live`);
