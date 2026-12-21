@@ -1,5 +1,5 @@
 ---
-"proposal-module-server": minor
+"proposal-module-server": patch
 ---
 
-Remove the deposit demo page at `/deposit-demo`, the `DEPOSIT_DEMO_VOTE_ID` setting and the `depositDemo` field of `GET /health`. The wallet deposit in the proposal form is unchanged.
+Remove the staging-only deposit demo page at `/deposit-demo`, with its `DEPOSIT_DEMO_VOTE_ID` setting and the `depositDemo` field of `GET /health`. These were never in a release. The wallet deposit in the proposal form is unchanged.
