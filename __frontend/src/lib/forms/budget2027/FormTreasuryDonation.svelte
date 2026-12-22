@@ -77,7 +77,7 @@
   <div class="mb-4 space-y-1 text-sm">
     {#if depositOptions.depositCode}
       <p class="text-muted-foreground">
-        The donation transaction's message must end with the deposit code
+        The donation transaction's message must end with the message identifier
         <code class="font-mono break-all select-all">{depositOptions.depositCode}</code>
       </p>
     {/if}

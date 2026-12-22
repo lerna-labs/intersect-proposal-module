@@ -23,7 +23,6 @@ Requires **Node.js 22.17+**.
   - **`/(private)/dashboard`** — auth required; my proposals, new/edit
   - **`/(private)/dashboard/[voteSlug]/new`** — new proposal for the vote with slug `[voteSlug]`
   - **`/(private)/dashboard/[voteSlug]/[proposalId]`** — edit proposal
-  - **`/(private)/deposit-demo`** — wallet deposit demo for one vote; auth required, and a 404 unless `GET /health` serves `depositDemo`
 - **`src/lib/`** — shared code:
   - **`forms/budget2026/`**, **`forms/budget2027/`** (and other form folders) — proposal form, schema/config for the vote’s validation script
   - **`form/`** — reusable form primitives (Input, Textarea, DatePicker, etc.)
