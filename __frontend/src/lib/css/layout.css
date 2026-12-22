@@ -2,6 +2,9 @@
 
 @import "tw-animate-css";
 
+/* Tailwind generates the classes the shared deposit components use */
+@source "../../../node_modules/@lerna-labs/ekklesia-ui/dist";
+
 @custom-variant dark (&:is(.dark *));
 
 /* No scroll-behavior: smooth on html so list ↔ proposal navigation does not animate. */
@@ -205,4 +208,25 @@
 /** Body-like weight (Tailwind has no font-base weight; not to confuse with text-base size). */
 @utility font-base {
   font-weight: 400;
+}
+
+/* Restore solid destructive buttons: the newer shadcn-svelte registry ships the
+   destructive variant as soft (bg-destructive/10, text-destructive). Override those
+   utility classes globally instead of editing the shadcn component. */
+button[class*="bg-destructive/10"],
+a[class*="bg-destructive/10"] {
+  background-color: var(--destructive);
+  color: #fff;
+}
+button[class*="bg-destructive/10"]:hover,
+a[class*="bg-destructive/10"]:hover {
+  background-color: color-mix(in oklab, var(--destructive) 90%, transparent);
+}
+.dark button[class*="bg-destructive/20"],
+.dark a[class*="bg-destructive/20"] {
+  background-color: color-mix(in oklab, var(--destructive) 60%, transparent);
+}
+.dark button[class*="bg-destructive/20"]:hover,
+.dark a[class*="bg-destructive/20"]:hover {
+  background-color: color-mix(in oklab, var(--destructive) 50%, transparent);
 }

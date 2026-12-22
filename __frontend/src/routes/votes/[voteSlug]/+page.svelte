@@ -1,5 +1,5 @@
 <script>
-  import { afterNavigate, beforeNavigate, goto } from "$app/navigation";
+  import { afterNavigate, beforeNavigate, goto, snapshot } from "$app/navigation";
   import { page } from "$app/state";
   import * as Card from "#lib/components/ui/card/index.js";
   import * as Pagination from "#lib/components/ui/pagination/index.js";
@@ -10,6 +10,8 @@
   import SearchSort from "#lib/SearchSort.svelte";
   import { queryStringWithLiteralCommas, shortenString } from "#lib/utils.js";
   import BudgetProcessTimeline from "#lib/components/BudgetProcessTimeline.svelte";
+  import DomainProposalList from "#lib/votes/budget2027/DomainProposalList.svelte";
+  import PageMetadata from "#lib/components/PageMetadata.svelte";
   import XIcon from "@lucide/svelte/icons/x";
   import { user } from "#stores/sessionManager.js";
   import { canShowVotingUi } from "#lib/voteWindowPolicy.js";
@@ -60,6 +62,23 @@
       .filter((entry) => entry != null),
   );
 
+  /** Forms whose `timeline.js` exports `phasesFromVote(vote)`: phases built from the vote's own windows. */
+  const timelineBuilderByVoteForm = Object.fromEntries(
+    Object.entries(voteTimelineModules)
+      .map(([path, mod]) => {
+        const form = voteFormFromTimelinePath(path);
+        const build =
+          mod &&
+          typeof mod === "object" &&
+          "phasesFromVote" in mod &&
+          typeof mod.phasesFromVote === "function"
+            ? /** @type {(vote: unknown) => unknown[] | null} */ (mod.phasesFromVote)
+            : undefined;
+        return form && build ? [form, build] : null;
+      })
+      .filter((entry) => entry != null),
+  );
+
   /** When `vote.form` is missing or has no `timeline.js`, derive phases from Vote date fields (API always sends these). */
   /** @param {Record<string, unknown> | null | undefined} v */
   function timelinePhasesFromVoteDates(v) {
@@ -105,12 +124,20 @@
     return ctaByForm["default"];
   });
   const listTimelinePhases = $derived.by(() => {
+    const build = vote?.form ? timelineBuilderByVoteForm[vote.form] : null;
+    const built = build ? build(vote) : null;
+    if (Array.isArray(built) && built.length > 0) return built;
     const fromForm = vote?.form ? timelinePhasesByVoteForm[vote.form] : null;
     if (Array.isArray(fromForm) && fromForm.length > 0) return fromForm;
     return timelinePhasesFromVoteDates(vote);
   });
   let proposals = $derived(data.proposals.data);
   let proposalPagination = $derived(data.proposals.pagination);
+  const domains = $derived(data.domains ?? []);
+  /** budget2027 shows the domain-grouped carousel list only on the bare URL; any list param (search, proposer, category, status, sort, ...) switches to the flat list. */
+  const showGroupedDomainList = $derived(
+    vote?.form === "budget2027" && !hasListParams(page.url.searchParams),
+  );
   const DEFAULT_SORT = "submittedAt";
   const sortFromData = $derived(data.listState?.sort ?? DEFAULT_SORT);
   const ascendingFromData = $derived((data.listState?.direction ?? "desc") !== "desc");
@@ -160,7 +187,7 @@
   let allowStorageRestore = false;
   beforeNavigate((navigation) => {
     if (typeof window === "undefined" || !listStateKey) return;
-    const fromPath = navigation.from?.url.pathname ?? page.url.pathname;
+    const fromPath = navigation.from?.url?.pathname ?? page.url.pathname;
     const toPath = navigation.to?.url.pathname;
     const leavingVoteContext =
       isWithinVoteContext(fromPath) && (!toPath || !isWithinVoteContext(toPath));
@@ -176,7 +203,7 @@
       allowStorageRestore = false;
       return;
     }
-    const fromPath = navigation.from?.url.pathname;
+    const fromPath = navigation.from?.url?.pathname;
     const fromSameVoteProposal = Boolean(fromPath && isVoteProposalPath(fromPath));
     const fromWithinVoteContext = Boolean(fromPath && isWithinVoteContext(fromPath));
     allowStorageRestore = fromSameVoteProposal;
@@ -242,15 +269,17 @@
   }
 
   /** Capture scroll position so it can be restored when navigating back (e.g. from proposal page). */
-  export const snapshot = {
+  snapshot({
     capture: () => (typeof window !== "undefined" ? { y: window.scrollY } : { y: 0 }),
     restore: (value) => {
       if (typeof window !== "undefined" && value?.y != null) {
         requestAnimationFrame(() => window.scrollTo({ top: value.y, behavior: "instant" }));
       }
     },
-  };
+  });
 </script>
+
+<PageMetadata title="{vote?.name || vote?.title || 'Vote'} - Intersect Hydra Voting" />
 
 <div class="container mx-auto max-w-4xl px-4 py-8">
   <!-- Vote/Ballot Info -->
@@ -329,10 +358,10 @@
             type="button"
             variant="outline"
             size="sm"
-            class="h-7 gap-1 border-(--mbo-orange) bg-(--mbo-orange) pr-2 pl-0 text-xs text-white hover:border-(--mbo-dark-orange) hover:bg-(--mbo-dark-orange) hover:text-white"
+            class="h-7 cursor-pointer gap-1 border-(--mbo-orange) bg-(--mbo-orange) pr-2 pl-1 text-xs text-white hover:border-(--mbo-dark-orange) hover:bg-(--mbo-dark-orange) hover:text-white"
             onclick={clearProposerFilter}
           >
-            <XIcon class="-ml-1 size-3.5 shrink-0" aria-hidden="true" />
+            <XIcon class="size-3.5 shrink-0" aria-hidden="true" />
             Show all
           </Button>
         {/if}
@@ -348,7 +377,9 @@
       </div>
     </div>
 
-    {#if !proposals || proposals.length === 0}
+    {#if showGroupedDomainList}
+      <DomainProposalList {vote} {domains} {policyNow} />
+    {:else if !proposals || proposals.length === 0}
       <Card.Root>
         <Card.Content class="py-12 text-center">
           <p class="text-muted-foreground">No proposals found for this vote.</p>

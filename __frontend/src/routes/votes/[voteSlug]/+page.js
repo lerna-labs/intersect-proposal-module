@@ -72,11 +72,13 @@ export async function load({ params, url, fetch }) {
   }
 
   const pillars = voteData.metaData?.strategyFramework?.pillars ?? [];
+  const domains = voteData.metaData?.strategyFramework?.domains ?? [];
 
   return {
     vote: voteData,
     proposals,
     pillars,
+    domains,
     /** Resolved list state from URL for initial UI (sort, direction). */
     listState: { sort, direction },
     policyNowMs,

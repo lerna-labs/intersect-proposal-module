@@ -89,7 +89,7 @@
         </Button>
       {/if}
       <Button
-        href="/dashboard#proposals"
+        href={`/dashboard#${vote?.slug ?? "proposals"}`}
         data-walletsigner-action="navigateAfterLogin"
         variant="outline"
         size="sm"
